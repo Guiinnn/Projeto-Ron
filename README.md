@@ -2,7 +2,7 @@
 
 **Versão atual: V.0.1**
 
-Ron é um robozinho amigo, com olhos animados que mostram emoções. A ideia é que ele converse, tire dúvidas e faça pesquisas usando IA e, no futuro, ande sozinho sobre rodinhas. Esta primeira versão é um chaveiro.
+Ron é um robozinho amigo, com olhos animados que mostram emoções. A ideia é que ele converse, tire dúvidas e faça pesquisas usando IA e, no futuro, ande sozinho sobre rodinhas. Esta primeira versão será um chaveiro.
 
 ## Situação atual
 
@@ -47,15 +47,20 @@ A ordem dos pinos muda de uma tela para outra. Siga os nomes escritos na sua.
 
 ## Como rodar
 
-1. Ligue a tela ao ESP32 conforme a tabela acima.
-2. Instale a Arduino IDE.
-3. No Gerenciador de Placas, instale o pacote `esp32`, da Espressif.
-4. No Gerenciador de Bibliotecas, instale `Adafruit GFX Library` e `Adafruit SSD1306`. Se a IDE oferecer instalar as dependências, aceite.
-5. Abra o arquivo [`expCod/expRaiva/expRaiva.ino`](expCod/expRaiva/expRaiva.ino).
-6. Conecte a placa pelo cabo USB, escolha `ESP32 Dev Module` e a porta em que ela aparece.
-7. Clique em **Carregar**. Os olhos com raiva devem aparecer na tela.
+1. Baixe o projeto: no topo desta página no GitHub, clique em **Code > Download ZIP** e extraia o arquivo.
+2. Ligue a tela ao ESP32 conforme a tabela acima.
+3. Instale a Arduino IDE.
+4. No Gerenciador de Placas, instale o pacote `esp32`, da Espressif.
+5. No Gerenciador de Bibliotecas, instale `Adafruit GFX Library` e `Adafruit SSD1306`. Se a IDE oferecer instalar as dependências, aceite.
+6. Na pasta extraída, abra o arquivo [`expCod/expRaiva/expRaiva.ino`](expCod/expRaiva/expRaiva.ino) com a Arduino IDE.
+7. Conecte a placa pelo cabo USB, escolha `ESP32 Dev Module` e a porta em que ela aparece.
+8. Clique em **Carregar**. Os olhos com raiva devem aparecer na tela.
 
-Se a tela ficar apagada, confira os fios e o endereço da tela: alguns modelos usam `0x3D` em vez de `0x3C`.
+### Se algo der errado
+
+- **A porta não aparece:** confira se o cabo é de dados, pois alguns só carregam. Se for, instale o driver do chip USB da sua placa, em geral CP210x ou CH340.
+- **A gravação falha ao conectar:** segure o botão **BOOT** da placa quando aparecer `Connecting...` e solte quando a gravação começar.
+- **A tela fica apagada:** confira os fios e o endereço da tela. Alguns modelos usam `0x3D` em vez de `0x3C`.
 
 ## Pastas do projeto
 
