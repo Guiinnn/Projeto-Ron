@@ -29,13 +29,19 @@ Planejar e ver o visual dos olhos e das expressões antes de programar, num esti
 ## Parecer do QA
 APROVADO em 2026-12-31 (commit b015361). Os 12 desenhos são idênticos às propostas mostradas, e as páginas funcionam sem erro.
 
-Sugestões atendidas depois do parecer, ainda não conferidas pelo QA:
+Segunda conferência: APROVADO em 2026-12-31 (commit 1153647), incluindo as mudanças abaixo.
+
+Sugestões atendidas depois do primeiro parecer:
 - teste que acusa rosto cortado durante o movimento;
 - README com a pasta `design/` e a conversa por texto na ordem do plano.
 
-Sugestões que o usuário mandou aplicar em 2026-12-31, também a conferir pelo QA:
+Sugestões que o usuário mandou aplicar em 2026-12-31:
 - curioso com boca: falha de 1 ponto no contorno de baixo do olho esquerdo, já presente na proposta 1 (erro 4 do `ERROS.md`);
 - README diz "Versão atual: V.0.1", mas pelo plano a V.0.1 só fica pronta com as 6 expressões na placa. Passou a dizer "em desenvolvimento".
+
+Para a etapa da placa: o teste de rosto cortado deixa passar cortes pequenos, de até 4 pontos. Contar os pontos desenhados fora da tela seria mais exato.
+
+`design/proposta-1.png` é a proposta original, de antes da correção do olho do curioso.
 
 Não conferido: tela real e ritmo de 25 quadros por segundo na placa.
 

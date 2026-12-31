@@ -50,4 +50,4 @@
 - **Causa:** a íris era grande demais para esse olho mais baixo e apagava o contorno.
 - **Solução:** íris um pouco menor nesse olho.
 - **Proteção:** teste "contorno de baixo do olho sem buracos", em `testes/testar-desenhos.js`.
-- **Situação:** corrigido; falta o QA confirmar.
+- **Situação:** resolvido, confirmado pelo QA no commit 1153647.
