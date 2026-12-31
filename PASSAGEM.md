@@ -6,8 +6,17 @@ Atualizado em 2026-12-31.
 - Tarefas 001 (README da V.0.1) e 002 (trava contra senhas): concluídas e na `main`.
 - Tarefa 003 (design dos olhos): versões sem boca e com boca animadas, lado a lado, em `design/ron-em-movimento.html`. Tudo na branch `design/olhos`, só neste computador.
 
+- Instalados neste computador, com autorização: Arduino CLI 1.6.1, suporte ESP32 3.3.12, Adafruit GFX 2.0.1, SSD1306 2.5.18 e BusIO 1.17.4 (exigida pelas outras).
+- `expRaiva.ino` compila, com 22% da memória de programa. Não foi testado na placa.
+
+Para compilar, no PowerShell:
+
+```powershell
+& 'C:\Program Files\Arduino CLI\arduino-cli.exe' compile --fqbn esp32:esp32:esp32 expCod/expRaiva
+```
+
 ## O que falta
-- Tarefa 003: conferência do QA e, depois, envio da branch com autorização do usuário.
+- Tarefa 003: o usuário aceitar o movimento e autorizar o envio da branch.
 - Próxima tarefa: olhos animados na placa (V.0.1), com os 2 temas.
 - Conferir na placa os pinos 21 (SDA) e 22 (SCL).
 
