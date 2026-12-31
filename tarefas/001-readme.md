@@ -29,7 +29,14 @@ Um `README.md` para o GitHub que explique o que é o projeto e mostre logo de ca
 - Tudo de "Como deve ser" está presente e nada de "O que não deve ter" aparece.
 
 ## Parecer do QA
-Pendente.
+APROVADO em 2026-12-31 (commit b7bf7b9), sem problemas que impeçam.
+
+Sugestões, à espera da decisão do usuário:
+1. Explicar como baixar o projeto do GitHub antes do passo 5.
+2. Trocar "é um chaveiro" por "será um chaveiro", já que o formato ainda é planejado.
+3. Dizer o que fazer se a porta não aparecer ou a gravação falhar.
+
+Não conferido: compilação, gravação na placa, pinos na montagem real e aparência no GitHub.
 
 ## Decisão do usuário
 Pendente.
