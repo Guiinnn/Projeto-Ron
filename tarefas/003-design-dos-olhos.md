@@ -24,7 +24,6 @@ Planejar e ver o visual dos olhos e das expressões antes de programar, num esti
 
 ## Em aberto
 - Cílios: a proposta aprovada está sem.
-- Movimento: falta o usuário dizer que aceita.
 
 ## Parecer do QA
 APROVADO em 2026-12-31 (commit b015361). Os 12 desenhos são idênticos às propostas mostradas, e as páginas funcionam sem erro.
@@ -46,5 +45,5 @@ Para a etapa da placa: o teste de rosto cortado deixa passar cortes pequenos, de
 Não conferido: tela real e ritmo de 25 quadros por segundo na placa.
 
 ## Decisão do usuário
-Visual da proposta 2 (sem boca) APROVADO em 2026-12-31. Falta avaliar a animação.
+Visual da proposta 2 (sem boca) APROVADO em 2026-12-31. Animação dos dois temas ACEITA em 2026-12-31 ("Gostei de como está").
 Depois pediu a versão com boca animada para comparar e decidiu ficar com as duas, como temas (ver `DECISOES.md`). Em seguida, mandou seguir com os olhos na placa.

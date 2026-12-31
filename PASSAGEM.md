@@ -16,8 +16,8 @@ Para compilar, no PowerShell:
 ```
 
 ## O que falta
-- Tarefa 003: o usuário aceitar o movimento e autorizar o envio da branch.
-- Próxima tarefa: olhos animados na placa (V.0.1), com os 2 temas.
+- Tarefa 003: aceita pelo usuário; falta ele autorizar o envio da branch `design/olhos`.
+- Tarefa 004: olhos animados na placa, em andamento na branch `feat/olhos-na-placa`, com o agente `programador`.
 - Conferir na placa os pinos 21 (SDA) e 22 (SCL).
 
 ## Observado, sem tarefa aberta
