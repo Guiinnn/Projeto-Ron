@@ -14,9 +14,9 @@ Um robozinho amigo, com olhos animados, que vai conversar usando IA. Começa com
 - Sem Wi-Fi: confirma que o design funciona na tela real.
 
 ### V.0.2 - Site
-- Página aberta no navegador do celular, sem instalar aplicativo.
-- Trocar tema e expressão. O Ron lembra da escolha ao desligar.
-- Conexão ao Wi-Fi da casa, com senha de acesso.
+- Página dentro do Ron, aberta no navegador do celular, sem instalar aplicativo.
+- Tema, expressão, brilho, "Dormir", "Demonstração" e tempos de cochilo.
+- Wi-Fi em vários lugares, com acesso por senha. Detalhes em `tarefas/007-site.md`.
 
 ### V.0.3 - Conversa por texto
 - Campo de conversa no mesmo site; a IA responde e escolhe a expressão do Ron.
@@ -26,6 +26,7 @@ Um robozinho amigo, com olhos animados, que vai conversar usando IA. Começa com
 - Microfone e alto-falante.
 - Bateria e formato de chaveiro.
 - Corpo com rodinhas.
+- TinyML dentro do Ron, para reagir ao ambiente de forma "viva".
 
 ## Cuidados
 - Senha do Wi-Fi e chave da IA nunca ficam no código nem no GitHub, que é público.

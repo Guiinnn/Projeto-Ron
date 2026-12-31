@@ -9,6 +9,7 @@ Data: 2026-12-31. Placa: ESP32-D0WD-V3, 4 MB de flash, provavelmente sem PSRAM.
 | Olhos | 450.092 bytes | 23.692 bytes |
 | Olhos + Wi-Fi | 1.058.568 bytes | 47.256 bytes |
 | Olhos + Wi-Fi + site com página de 15 KB | 1.152.120 bytes | 51.024 bytes |
+| Tudo acima + conexão segura para a IA | 1.273.400 bytes | 52.872 bytes |
 
 O Wi-Fi pega mais RAM ao ligar. Falta medir a RAM livre na placa.
 
@@ -30,7 +31,7 @@ As duas primeiras linhas são da Edge Impulse, para outros chips: valem como ord
 | min_spiffs | 1.966.080 bytes | Sim |
 | huge_app | 3.145.728 bytes | Não |
 
-## Conclusão (recomendação; o usuário ainda não escolheu)
+## Conclusão (o usuário escolheu o site dentro do Ron)
 - O recurso que vai faltar é a RAM, não o espaço para guardar o programa.
 - Site dentro do Ron. Na internet, ele exigiria conexão segura aberta o tempo todo, cerca de 22 a 42 KB de RAM.
 - Começar com `min_spiffs`; passar para `huge_app` se faltar espaço.

@@ -16,8 +16,8 @@ Para compilar, no PowerShell:
 ```
 
 ## O que falta
-- V.0.2: site para trocar tema e expressão, em planejamento com o usuário.
-- Tarefa 006: melhorias do QA nos olhos, em andamento na branch `fix/melhorias-olhos`.
+- Tarefa 007: site da V.0.2, combinado com o usuário e passado para um novo chat, que programa.
+- Tarefa 006: melhorias dos olhos programadas na branch `fix/melhorias-olhos`; faltam o QA, a gravação na placa e o aceite. Ela continua no chat original.
 
 ## Observado, sem tarefa aberta
 - `expRaiva.ino` não avisa se a tela falhar ao iniciar.

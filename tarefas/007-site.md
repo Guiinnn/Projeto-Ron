@@ -1,0 +1,51 @@
+# 007 - Site do Ron (V.0.2)
+
+Data: 2026-12-31
+
+## O que o usuário quer
+Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele, em todos os lugares aonde for. Celular: iPhone 11.
+
+## Como deve ser
+
+### Site
+- Fica dentro do Ron. A página e os comandos são separados, para o site poder ir à internet depois.
+- Funções: tema, expressão, brilho, "Dormir", "Demonstração" e os tempos de cochilo.
+- Acesso com senha do Ron.
+- Visual combinado com o Ron: fundo escuro, azul e amarelo, botões grandes e o rosto dele se mexendo no topo. Feito primeiro para o celular.
+- O usuário vai mudar bastante o visual: a primeira versão é mostrada no computador, com um Ron simulado, e só vai para a placa depois que ele aprovar.
+
+### Comportamento
+- Expressão escolhida dura 10 segundos e volta ao normal.
+- Sem comandos: rosto normal, olhando em volta e piscando.
+- "Demonstração" toca a sequência completa.
+- Cochilo: depois de 5 minutos sem comando, dorme 1 minuto e acorda sozinho. Os dois tempos são regulados no site. Qualquer comando o acorda na hora.
+- "Dormir": fecha os olhos e, 10 segundos depois, apaga a tela, até ser acordado pelo site.
+- Rosto dormindo nos dois temas: olhos fechados, sobrancelhas relaxadas, respiração lenta e "Z z z" na faixa amarela; no tema com boca, a boquinha abre e fecha. Mostrar na simulação antes de programar.
+- Tema, brilho e tempos ficam guardados ao desligar.
+
+### Wi-Fi
+- Guarda várias redes e entra na que encontrar.
+- Sem rede conhecida, cria um Wi-Fi próprio, com senha, para o usuário cadastrar outra.
+- Sem Wi-Fi, os olhos continuam funcionando, com o último tema, e a busca não trava a animação.
+- Redes com tela de login, como as de hotel, ficam de fora: nelas, usa-se a internet compartilhada do celular.
+
+## O que não quer
+- IA, sensores ou TinyML nesta versão, mas é preciso deixar espaço para eles. Ver `pesquisas/2026-12-31-site-e-tinyml.md`.
+- Senhas no código ou no GitHub.
+- Perder os 25 quadros por segundo ou o cuidado com a faixa amarela.
+
+## Como saber que deu certo
+- Cada função do site muda o Ron de verdade, conferido no iPhone, em casa e com a internet compartilhada do celular.
+- Tarefa delicada, por ter senha e rede: o QA faz também uma revisão de segurança.
+- A RAM livre com o Wi-Fi ligado é medida na placa e registrada.
+
+## Ainda a combinar com o usuário
+- Como a senha do Ron e a do Wi-Fi próprio são criadas e trocadas, e o que fazer se ele esquecer.
+- Como ele descobre o endereço da página: nome fixo ou endereço mostrado na tela.
+- Detalhes do visual do site.
+
+## Parecer do QA
+Pendente.
+
+## Decisão do usuário
+Pendente.
