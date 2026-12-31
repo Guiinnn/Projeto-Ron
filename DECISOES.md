@@ -7,3 +7,4 @@
 | 2026-12-31 | Escolher a IA agora | Escolher só na V.0.3; antes, os olhos na placa | 003 |
 | 2026-12-31 | IA só depois, sem forma definida | Testar a IA primeiro por texto, no site, antes de ter microfone | 003 |
 | 2026-12-31 | O Líder programa as tarefas comuns | Nesta tarefa, quem programa é o `programador` | 004 |
+| 2026-12-31 | Tela tratada como toda azul | Tela com faixa amarela no topo: sobrancelhas amarelas, olhos azuis | 005 |
