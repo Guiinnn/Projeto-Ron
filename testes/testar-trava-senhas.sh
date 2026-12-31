@@ -136,6 +136,96 @@ test ! -e .githooks || exit 1
 salvar "a.ino" "sen""ha = \"$F\""
 conferir bloqueia "branch que não tem a pasta da trava"
 
+# Muitas formas de uma vez: cada linha vira um arquivo, e todos precisam ser acusados.
+barrar_todas() { # nome do caso; linhas na entrada, com @ no lugar da senha e ~ para quebrar palavras
+  local n=0 linha saida faltou=""
+  novo_projeto
+  while IFS= read -r linha; do
+    n=$((n + 1))
+    linha=${linha//\~/}
+    printf '%s\n' "${linha//@/$F}" > "forma$n.txt"
+  done
+  git add -A && git commit -q -m "formas" || exit 1
+  saida=$(git push -q origin HEAD:refs/heads/teste 2>&1) && faltou=" todas"
+  for ((i = 1; i <= n; i++)); do
+    [[ "$saida" == *" forma$i.txt:"* ]] || faltou="$faltou [$(cat "forma$i.txt")]"
+  done
+  [[ "$saida" == *"$F"* ]] && faltou="$faltou (mostrou a senha)"
+  if [ -z "$faltou" ]; then
+    echo "ok     - $1 ($n formas)"
+  else
+    falhas=$((falhas + 1))
+    echo "FALHOU - $1, não acusou:$faltou"
+  fi
+}
+
+barrar_todas "nomes de senha" <<'LINHAS'
+const char* pass~phrase = "@";
+const char* wifiPass~phrase = "@";
+const char* pass~wifi = "@";
+#define pass~phrase "@"
+String pass~code = "@";
+const char* token~bot = "@";
+const char* pa~ss = "@";
+const char* wifiPa~ss = "@";
+const char* PASS~WD = "@";
+const char* p~sk = "@";
+const char* wifi_p~wd = "@";
+const char* senha~wifi = "@";
+const char* chave~Api = "@";
+const char* api~Key = "@";
+const char* api~_key = "@";
+const char* client_sec~ret = "@";
+const char* seg~redo = "@";
+const char* tok~en = "@";
+LINHAS
+
+barrar_todas "jeitos de escrever" <<'LINHAS'
+doc["sen~ha"] = "@";
+prefs.putString("pass~word", "@");
+WiFi.beg~in( "casa" , "@" );
+WiFi.beg~in(ssid, "@");
+WiFi.soft~AP("Ron", "@");
+String sen~ha = String("@");
+String sen~ha = F("@");
+#define WIFI_PA~SS ("@")
+// sen~ha: 12345678
+wifi_pass~word: minhacasa  # rede de casa
+export API_K~EY=@
+sen~ha = "sua_casa"
+sen~ha = '@'
+LINHAS
+
+novo_projeto
+salvar "a.txt" 'password = "YOUR-PASSWORD"
+senha = "<sua senha>"
+senha = "********"
+Serial.println("Senha: " + s + "recebida");
+palavra-chave: "robo amigo"
+const int PASSO = 100000; const char* passos = "esquerda";
+int tokenizer = 2; const char* tokens = "abcdef";'
+conferir passa "outros modelos e palavras parecidas"
+
+conferir_instalador() { # nome do caso, trava antiga continua ativa?
+  total=$((total + 1))
+  if saida=$(bash "$raiz/.githooks/instalar.sh" 2>&1) || [[ "$saida" != *"NÃO INSTALADA"* ]] || ! eval "$2"; then
+    falhas=$((falhas + 1))
+    echo "FALHOU - $1: $saida"
+  else
+    echo "ok     - $1"
+  fi
+}
+
+novo_projeto
+echo "outro" > .git/hooks/pre-push
+git config core.hooksPath .githooks
+conferir_instalador "instalador preserva hook alheio e configuração antiga" \
+  '[ "$(cat .git/hooks/pre-push)" = outro ] && [ "$(git config core.hooksPath)" = .githooks ]'
+
+novo_projeto
+git config core.hooksPath outra-pasta
+conferir_instalador "instalador respeita outra pasta de hooks" '[ "$(git config core.hooksPath)" = outra-pasta ]'
+
 novo_projeto
 export TMPDIR="$dir/nao-existe"
 conferir bloqueia "falha da própria verificação"

@@ -5,22 +5,26 @@
 set -u
 origem="$(cd "$(dirname "$0")" && pwd)/pre-push" || exit 1
 
-if [ "$(git config --local core.hooksPath)" = ".githooks" ]; then
-  git config --local --unset core.hooksPath || exit 1
-fi
-if [ -n "$(git config core.hooksPath)" ]; then
-  echo "NÃO INSTALADA: o Git já usa outra pasta de hooks ($(git config core.hooksPath))." >&2
-  exit 1
-fi
-
-pasta=$(git rev-parse --git-path hooks) || exit 1
-destino="$pasta/pre-push"
-if [ -e "$destino" ] && ! grep -q "trava-contra-senhas" "$destino"; then
-  echo "NÃO INSTALADA: já existe outro pre-push em $destino." >&2
-  exit 1
-fi
-mkdir -p "$pasta" && cp "$origem" "$destino" && chmod +x "$destino" && cmp -s "$origem" "$destino" || {
-  echo "NÃO INSTALADA: falha ao copiar." >&2
+recusar() {
+  echo "NÃO INSTALADA: $1" >&2
   exit 1
 }
-echo "Trava contra senhas instalada."
+
+atual=$(git config core.hooksPath)
+if [ -n "$atual" ] && [ "$atual" != ".githooks" ]; then
+  recusar "o Git já usa outra pasta de hooks ($atual)."
+fi
+
+# --git-common-dir ignora core.hooksPath e serve também para worktrees.
+pasta="$(git rev-parse --path-format=absolute --git-common-dir)/hooks" || recusar "esta pasta não é um repositório Git."
+destino="$pasta/pre-push"
+if [ -e "$destino" ] && ! grep -q "trava-contra-senhas" "$destino"; then
+  recusar "já existe outro pre-push em $destino."
+fi
+mkdir -p "$pasta" && cp "$origem" "$destino" && chmod +x "$destino" && cmp -s "$origem" "$destino" || recusar "falha ao copiar."
+
+# Só desliga a configuração antiga depois que a cópia está pronta, para nunca ficar sem trava.
+if [ "$atual" = ".githooks" ]; then
+  git config --unset core.hooksPath || recusar "não consegui remover core.hooksPath."
+fi
+echo "Trava contra senhas instalada em $destino"

@@ -24,10 +24,10 @@ Que o envio ao GitHub seja impedido automaticamente quando houver senha ou chave
 Rodar de novo sempre que `.githooks/pre-push` mudar, porque o comando instala uma cópia.
 
 ## Limites
-Reconhece formatos conhecidos de chaves, senhas atribuídas a nomes como `senha` ou `password` e arquivos como `.env`. Não reconhece uma senha solta, sem nada que a identifique. Também não reconhece uma senha dividida em várias linhas. O comando `git push --no-verify` pula a trava.
+Reconhece formatos conhecidos de chaves, senhas atribuídas a nomes como `senha` ou `password` e arquivos como `.env`. Não reconhece uma senha solta, sem nada que a identifique. Também não reconhece uma senha dividida em várias linhas. Nem uma senha só com letras, sem aspas, num comentário ou no meio do texto. O comando `git push --no-verify` pula a trava.
 
 ## Parecer do QA
-Primeira conferência: REPROVADO em 2026-12-31 (ver erro 2 em `ERROS.md`). Corrigido; nova conferência pendente.
+Duas conferências: REPROVADO em 2026-12-31 (ver erros 2 e 3 em `ERROS.md`). Corrigido; terceira conferência pendente.
 
 ## Decisão do usuário
 Pendente.
