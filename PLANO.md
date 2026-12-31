@@ -32,6 +32,6 @@ Um robozinho amigo, com olhos animados, que vai conversar usando IA. Começa com
 - O site e a IA passam por revisão de segurança do QA.
 
 ## Em aberto
-- Qual IA usar e quanto gastar por mês.
+- Qual IA usar. O usuário quer uma gratuita: ver `pesquisas/2026-12-31-ia-gratuita.md`.
 - Quando entram a bateria e o formato de chaveiro.
 - Cor da tela.
