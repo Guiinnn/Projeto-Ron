@@ -63,4 +63,4 @@
 - **Causa:** o caso usava uma imagem que já enchia a tela, e outra proteção a barrava antes. O Líder provou só uma das proteções.
 - **Solução:** caso com a última imagem deslocada para além dos dados, e outro com quantidade ímpar de bytes.
 - **Proteção:** teste "imagem inexistente, fora dos dados ou incompleta é recusada", em `testes/testar-olhos-na-placa.js`. Cada proteção foi retirada numa cópia, e o teste acusou todas.
-- **Situação:** corrigido; falta o QA confirmar.
+- **Situação:** resolvido, confirmado pelo QA no commit 4e093ff.
