@@ -7,6 +7,7 @@ const { criar, TEMAS, EXPRESSOES } = require('../site/ron-simulado.js');
 const { pontosDoEstado } = require('../site/rosto.js');
 const modelo = require('../site/modelo3d.js');
 const face = require('../site/face.js');
+const pedidos = require('../site/pedidos.js');
 const { montar, montarPagina } = require('../site/montar.js');
 let falhas = 0;
 const conferir = (ok, texto) => { console.log(`${ok ? 'ok    ' : 'FALHOU'} - ${texto}`); if (!ok) falhas++; };
@@ -83,6 +84,25 @@ for (const tema of TEMAS) {
     conferir(await recusa(r.comando(nome, valor)), `recusa ${nome} = ${JSON.stringify(valor)}`);
   r.simularQueda(true);
   conferir(await recusa(r.estado()) && await recusa(r.comando('dormir')), 'sem conexão, avisa em vez de fingir que deu certo');
+
+  // Erro 6: a falha de um comando sumia da tela quando outro pedido dava certo.
+  const mostrarErro = console.error;
+  console.error = () => {};
+  let aviso = '', hora = 0, recebidos = [];
+  const p = pedidos.criar({ aoReceber: (e) => recebidos.push(e), aoAvisar: (a) => { aviso = a; }, limite: 60, avisoFica: 6000, relogio: () => hora });
+  const daqui = (ms, valor) => () => new Promise((certo, erro) => setTimeout(() => (valor instanceof Error ? erro(valor) : certo(valor)), ms));
+  await Promise.all([p.comando(daqui(30, new Error('Falhou.'))), p.comando(daqui(5, 'novo'))]);
+  conferir(aviso.startsWith('Falhou.') && recebidos.join() === 'novo', 'pedidos: a falha de um comando aparece mesmo com outro mais novo');
+  hora = 5000; await p.consulta(daqui(1, 'a')); const durante = aviso; hora = 6001; await p.consulta(daqui(1, 'b'));
+  conferir(durante.startsWith('Falhou.') && aviso === '', 'pedidos: o aviso fica 6 segundos e depois some');
+  recebidos = [];
+  await Promise.all([p.comando(daqui(30, 'velho')), p.comando(daqui(5, 'novo')), p.consulta(daqui(1, 'consulta'))]);
+  conferir(recebidos.join() === 'novo', 'pedidos: resposta atrasada não desfaz o comando mais novo, e a consulta espera a vez');
+  await p.consulta(() => new Promise(() => {}));
+  conferir(aviso.includes('demorou'), 'pedidos: sem resposta, desiste e avisa');
+  recebidos = []; await p.consulta(daqui(1, 'voltou'));
+  conferir(recebidos.join() === 'voltou' && aviso === '', 'pedidos: depois de desistir, volta a consultar');
+  console.error = mostrarErro;
 
   // O corpo 3D: malhas completas, e o visor sem atravessar o capuz (já deixou riscos pretos na lateral).
   for (const [nome, peca] of Object.entries(modelo.PECAS)) {

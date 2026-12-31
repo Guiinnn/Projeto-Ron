@@ -70,6 +70,25 @@ constexpr bool recusa(const char *nome, const char *valor) {
   return !r.comando(nome, valor, 1000) && r.modo() == Modo::Normal && r.ajustes().brilho == 80;
 }
 `;
+const MEMORIA = `#include "memoria.h"
+// Memória de mentira, com um tema que não existe.
+struct Falsa {
+  uint8_t tema = 2, brilho = 45, acordado = 7, cochilo = 1;
+  int gravacoes = 0;
+  constexpr uint8_t &lugar(const char *n) { return igual(n, "tema") ? tema : igual(n, "brilho") ? brilho : igual(n, "acordado") ? acordado : cochilo; }
+  constexpr uint8_t getUChar(const char *n, uint8_t) { return lugar(n); }
+  constexpr size_t putUChar(const char *n, uint8_t v) { lugar(n) = v; gravacoes++; return 1; }
+};
+constexpr bool memoriaRuim(uint8_t brilhoNovo) {
+  Falsa f;
+  Ajustes a = consertar(lerDe(f));
+  if (a.tema != 0 || a.brilho != 45 || a.minutosAcordado != 7) return false;
+  a.brilho = brilhoNovo;
+  if (!gravarEm(f, a) || f.gravacoes != 2) return false;
+  const Ajustes depois = lerDe(f);
+  return ajustesValidos(depois) && depois.brilho == brilhoNovo && depois.minutosAcordado == 7 && gravarEm(f, a) && f.gravacoes == 2;
+}
+`;
 const TEMA_FALSO = `
 constexpr uint16_t indice[] = {0, 1, 0};
 constexpr uint32_t posicoes[] = {0, 10, 20, 30};
@@ -103,11 +122,13 @@ const PROVAS = {
     constexpr Trecho a{100, 250, 250}, b{10, 123, 23};
     static_assert(quadroNoInstante(a, 0) == 100 && quadroNoInstante(a, 39) == 100 && quadroNoInstante(a, 40) == 101 && quadroNoInstante(a, 9999) == 349 && quadroNoInstante(a, 60000) == 349);
     static_assert(quadroNoInstante(b, 122 * 40) == 132 && quadroNoInstante(b, 123 * 40) == 33 && quadroNoInstante(b, 223 * 40) == 33 && quadroNoInstante(b, 4000000000u) < 133);`,
+  'um ajuste guardado inválido não estraga os outros nem os novos': `
+    static_assert(memoriaRuim(30));`,
   'recusa desenhos que não preencham a tela exata': `${TEMA_FALSO}
     static_assert(abre(indice, 0) && !abre(indice, 1) && !abre(indice, 3) && !abre(soCurta, 0) && !abre(foraDaLista, 0));`,
 };
 for (const [nome, codigo] of Object.entries(PROVAS)) {
-  const erro = compilar(BASE + codigo);
+  const erro = compilar(BASE + MEMORIA + codigo);
   conferir(!erro, `${nome}${erro && `\n${erro}`}`);
 }
 conferir(compilar(`${BASE}static_assert(recusa("brilho", "50"));`).includes('static assertion failed'), 'o teste acusa um resultado errado');
@@ -138,7 +159,7 @@ const crc = compilar('#include "temaSemBoca.h"\n#include "temaComBoca.h"\nstatic
     for (let i = 0; i < 6; i++) {
       agora += ESPERAS[sorteio(ESPERAS.length)];
       const e = await r.estado(), x = `rodar(p${s}, ${agora}u)`, ms = (v) => (v === null ? 'SEM_FIM' : `${Math.round(v * 1000)}u`);
-      provas.push(`static_assert(${x}.modo() == Modo::${nomeModo(e.modo)} && ${x}.expressao() == Animacao::${nomeModo(e.expressao)} && ${x}.faltam(${agora}u) == ${ms(e.faltam)}`
+      provas.push(`static_assert(${x}.modo() == Modo::${nomeModo(e.modo)} && ${x}.expressao() == Animacao::${nomeModo(e.expressao)} && ${x}.passaram(${agora}u) == ${ms(e.passaram)} && ${x}.faltam(${agora}u) == ${ms(e.faltam)}`
         + ` && ${x}.ajustes().tema == ${simulado.TEMAS.indexOf(e.tema)} && ${x}.ajustes().brilho == ${e.brilho} && ${x}.ajustes().minutosAcordado == ${e.minutosAcordado} && ${x}.ajustes().minutosCochilo == ${e.minutosCochilo});`);
       conferencias++;
     }

@@ -5,7 +5,7 @@
   const TEMAS = { 'sem-boca': 'Sem boca', 'com-boca': 'Com boca' };
   const MINUTOS = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60];
   const DORMINDO = ['cochilo', 'dormindo', 'apagado'];
-  let estado = null, recebidoEm = 0, ultimoPedido = 0, emAndamento = 0, temaDasFiguras = '', mexendoNoBrilho = false, avisoDaCena = '';
+  let estado = null, recebidoEm = 0, temaDasFiguras = '', mexendoNoBrilho = false, avisoDaCena = '';
 
   const passados = () => (performance.now() - recebidoEm) / 1000;
   const faltam = () => (estado.faltam === null ? null : Math.max(0, estado.faltam - passados()));
@@ -13,25 +13,10 @@
   function avisar(texto) { $('aviso').textContent = texto; $('aviso').hidden = !texto; }
   function receber(novo) {
     estado = novo; recebidoEm = performance.now();
-    avisar(avisoDaCena);
     mostrar();
   }
-  // Um pedido antigo que responde atrasado não pode desfazer na página um comando mais novo.
-  async function pedir(acao) {
-    const numero = ++ultimoPedido;
-    emAndamento++;
-    try {
-      const novo = await acao();
-      if (numero === ultimoPedido) receber(novo);
-    } catch (erro) {
-      if (numero !== ultimoPedido) return;
-      console.error(erro);
-      avisar(`${erro.message} Confira se o celular está na mesma rede que ele.`);
-    } finally {
-      emAndamento--;
-    }
-  }
-  const mandar = (nome, valor) => pedir(() => ron.comando(nome, valor));
+  const pedidos = RonPedidos.criar({ aoReceber: receber, aoAvisar: (texto) => avisar(texto || avisoDaCena) });
+  const mandar = (nome, valor) => pedidos.comando(() => ron.comando(nome, valor));
 
   function criarRostos(lugar, opcoes, largura, aoTocar) {
     for (const [id, nome] of Object.entries(opcoes)) {
@@ -154,8 +139,7 @@
     }
     mostrarContagem();
   }
-  // Só consulta se nada estiver a caminho: numa rede lenta, a consulta descartaria a resposta do comando.
-  const consultar = () => { if (!emAndamento) pedir(() => ron.estado()); };
+  const consultar = () => pedidos.consulta(() => ron.estado());
   consultar();
   setInterval(consultar, 1000);
   requestAnimationFrame(animar);

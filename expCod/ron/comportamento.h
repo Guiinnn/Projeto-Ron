@@ -47,6 +47,20 @@ constexpr bool ajustesValidos(const Ajustes &a) {
     && a.minutosAcordado >= 1 && a.minutosAcordado <= 60 && a.minutosCochilo >= 1 && a.minutosCochilo <= 60;
 }
 
+// Troca só o que estiver inválido pelo valor de fábrica, sem perder o resto.
+constexpr Ajustes consertar(const Ajustes &lidos) {
+  Ajustes certos, teste;
+  teste.tema = lidos.tema;
+  if (ajustesValidos(teste)) certos.tema = lidos.tema;
+  teste = Ajustes(); teste.brilho = lidos.brilho;
+  if (ajustesValidos(teste)) certos.brilho = lidos.brilho;
+  teste = Ajustes(); teste.minutosAcordado = lidos.minutosAcordado;
+  if (ajustesValidos(teste)) certos.minutosAcordado = lidos.minutosAcordado;
+  teste = Ajustes(); teste.minutosCochilo = lidos.minutosCochilo;
+  if (ajustesValidos(teste)) certos.minutosCochilo = lidos.minutosCochilo;
+  return certos;
+}
+
 class Comportamento {
  public:
   constexpr Comportamento(const Ajustes &guardados, uint32_t agora) : ajustes_(guardados), ultimoComando_(agora) { ficarNormal(agora); }
@@ -71,8 +85,7 @@ class Comportamento {
       if (modo_ == Modo::Normal) {
         entrar(Modo::Cochilo, quando, ajustes_.minutosCochilo * MINUTO);
       } else if (modo_ == Modo::Dormindo) {
-        modo_ = Modo::Apagado;  // mantém o início: a respiração não recomeça se a tela voltar
-        duracao_ = SEM_FIM;
+        entrar(Modo::Apagado, quando, SEM_FIM);
       } else {
         if (modo_ == Modo::Cochilo) ultimoComando_ = quando;  // acordou sozinho: a contagem recomeça
         ficarNormal(quando);

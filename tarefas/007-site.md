@@ -50,8 +50,15 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - Endereço: `ron.local` e, ao entrar numa rede, o endereço em números na telinha por alguns segundos.
 - Rosto dormindo aprovado nos 2 temas, como em `design/dormindo.js`.
 
+## Etapas
+- [x] Página e rosto dormindo, na prévia do computador.
+- [x] Programa que toca cada expressão, em `expCod/ron/`, com comandos pelo cabo. Falta gravar na placa.
+- [ ] Wi-Fi, senha e página servida pelo Ron.
+- [ ] Testes na placa e no iPhone 11.
+
 ## Parecer do QA
-Pendente.
+- 2026-12-31, prévia e programa das expressões (até o commit b0db08e): aprovado. Pediu para corrigir os erros 5 e 6 antes do Wi-Fi, o que foi feito. As correções serão conferidas na próxima etapa.
+- Wi-Fi, senha e revisão de segurança: pendente.
 
 ## Decisão do usuário
 - 2026-12-31: visual do site aprovado na prévia do computador (commit 87de204). Falta ver no iPhone 11.

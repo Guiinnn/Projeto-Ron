@@ -24,7 +24,7 @@ bool executar(const char *nome, const char *valor) {
   const Ajustes antes = ron.ajustes();
   if (!ron.comando(nome, valor, millis())) return false;
   const Ajustes &a = ron.ajustes();
-  if (memcmp(&antes, &a, sizeof(a)) != 0) guardarAjustes(antes, a);
+  if (memcmp(&antes, &a, sizeof(a)) != 0) guardarAjustes(a);
   return true;
 }
 

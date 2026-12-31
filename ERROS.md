@@ -51,3 +51,29 @@
 - **Solução:** íris um pouco menor nesse olho.
 - **Proteção:** teste "contorno de baixo do olho sem buracos", em `testes/testar-desenhos.js`.
 - **Situação:** resolvido, confirmado pelo QA no commit 1153647.
+
+## 5 - Ajuste guardado inválido fazia perder os ajustes novos
+- **Data e tarefa:** 2026-12-31, tarefa 007
+- **Tipo:** bug
+- **O que houve:** com um valor inválido na memória, o Ron usava os ajustes de fábrica, mas não consertava o valor. Um brilho novo era aceito e se perdia ao desligar.
+- **Mensagem exata:** `AVISO: ajustes guardados inválidos. Usando os de fábrica.`
+- **Feito antes:** primeira versão de `expCod/ron/memoria.h`.
+- **Como repetir:** guardar o tema 2, que não existe, mudar o brilho para 30 e religar: ele volta a 80.
+- **Quem percebeu:** QA, ao aprovar a etapa.
+- **Causa:** a gravação comparava com o ajuste em uso, e não com o que estava guardado.
+- **Solução:** trocar só o valor inválido, gravar o conserto e comparar com o que está na memória.
+- **Proteção:** teste "um ajuste guardado inválido não estraga os outros nem os novos", em `testes/testar-ron-na-placa.js`.
+- **Situação:** corrigido; falta a confirmação do QA na próxima etapa.
+
+## 6 - Falha de comando podia sumir da página sem ser vista
+- **Data e tarefa:** 2026-12-31, tarefa 007
+- **Tipo:** bug
+- **O que houve:** se um comando falhasse depois de outro mais novo ser enviado, nada aparecia. Com um comando só, o aviso sumia em menos de 1 segundo.
+- **Mensagem exata:** nenhuma.
+- **Feito antes:** correção que faz a página ignorar respostas atrasadas.
+- **Como repetir:** fazer um comando falhar em 400 ms e mandar outro, que dá certo, 50 ms depois.
+- **Quem percebeu:** QA, ao aprovar a etapa.
+- **Causa:** a página ignorava tudo o que vinha de um pedido antigo, inclusive a falha.
+- **Solução:** `site/pedidos.js` sempre mostra a falha de um comando e a mantém por 6 segundos. Também desiste de um pedido sem resposta depois de 5 segundos.
+- **Proteção:** 5 testes "pedidos", em `testes/testar-site.js`.
+- **Situação:** corrigido; falta a confirmação do QA na próxima etapa.

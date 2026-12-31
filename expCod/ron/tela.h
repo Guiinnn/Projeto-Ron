@@ -29,14 +29,16 @@ class Tela {
       Serial.println("ERRO: a tela não respondeu. Confira os fios e o endereço (0x3C ou 0x3D).");
       return;
     }
+    // begin() só na primeira vez: ele acende a tela, mesmo se o Ron estiver dormindo com ela apagada.
     // O último false evita que a biblioteca inicie o Wire de novo.
-    if (!display_.begin(SSD1306_SWITCHCAPVCC, ENDERECO_TELA, false, false)) {
+    if (!iniciada_ && !display_.begin(SSD1306_SWITCHCAPVCC, ENDERECO_TELA, false, false)) {
       Serial.println("ERRO: faltou memória para a tela.");
       return;
     }
+    iniciada_ = true;
     pronta_ = true;
     configurar();
-    Serial.println("Tela pronta.");
+    if (pronta_) Serial.println("Tela pronta.");
   }
 
   void mostrar() {
@@ -79,13 +81,15 @@ class Tela {
     Wire.beginTransmission(ENDERECO_TELA);
     Wire.write((uint8_t)0x00);  // avisa que o que vem a seguir são comandos
     Wire.write(comandos, sizeof(comandos));
-    if (Wire.endTransmission() != 0) Serial.println("AVISO: a tela não recebeu a configuração.");
+    if (Wire.endTransmission() == 0) return;
+    pronta_ = false;  // conectar() tenta de novo; senão a tela poderia ficar acesa com o Ron dormindo
+    Serial.println("ERRO: a tela não recebeu a configuração. Tentando de novo.");
   }
 
  private:
   // A velocidade vai duas vezes porque, por padrão, a biblioteca volta a 100 kHz depois de cada envio.
   Adafruit_SSD1306 display_{128, 64, &Wire, -1, VELOCIDADE_I2C, VELOCIDADE_I2C};
-  bool pronta_ = false, tentou_ = false, acesa_ = true;
+  bool iniciada_ = false, pronta_ = false, tentou_ = false, acesa_ = true;
   uint8_t brilho_ = 80;
   uint32_t ultimaTentativa_ = 0;
 
