@@ -1,0 +1,31 @@
+# 004 - Olhos na placa
+
+Data: 2026-12-31
+
+## O que o usuário quer
+Ver na tela do Ron os olhos animados que aprovou na simulação. Pediu que o `programador` fizesse o código.
+
+## Como deve ser
+- Um programa novo, `expCod/olhosRon/olhosRon.ino`, com os 2 temas e a mesma sequência da simulação: normal, curioso, feliz, bravo e triste, com as piscadas.
+- Como ainda não há site, ele mostra a sequência completa em um tema, depois no outro, e repete.
+- Os quadros são gerados a partir de `design/`, compactados e gravados na placa: assim a imagem é idêntica à aprovada, e um tema novo entra como mais um pacote.
+- Tela SSD1306 128x64, I2C `0x3C`, SDA 21, SCL 22. Alvo de 25 quadros por segundo.
+- Se a tela não responder ou os dados estiverem corrompidos, o programa avisa no Monitor Serial e pisca o LED da placa.
+- O Monitor Serial mostra os quadros por segundo medidos.
+
+## O que não quer
+- Mudar os desenhos ou os movimentos aprovados.
+- Alterar `expCod/expRaiva/` ou `Olhos PNG/`.
+- Wi-Fi, site, botão ou IA nesta versão.
+
+## Como saber que deu certo
+- Um teste no computador descompacta todos os quadros gravados e confere que são iguais aos da simulação, ponto a ponto.
+- O teste acusa se os dados ficarem desatualizados em relação ao design.
+- O programa compila para `esp32:esp32:esp32`, sem avisos no código do Ron e com folga de memória.
+- Na placa, conferido pelo usuário: os rostos aparecem, na posição certa, e o ritmo fica perto de 25 quadros por segundo.
+
+## Parecer do QA
+Pendente.
+
+## Decisão do usuário
+Pendente.
