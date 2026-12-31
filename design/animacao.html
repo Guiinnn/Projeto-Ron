@@ -28,6 +28,7 @@
 <script src="desenhos.js"></script>
 <script src="animacao.js"></script>
 <script>
+  if (!window.RonAnimado) document.querySelector('p').textContent = 'Os desenhos não carregaram. Abra este arquivo no navegador, na mesma pasta de desenhos.js e animacao.js.';
   const $ = (id) => document.getElementById(id);
   let escolhido = 'sequencia', tempo = 0, geral = 0, antes = performance.now(), ultimo = -1;
 
