@@ -62,7 +62,7 @@ Os desenhos foram ajustados para a tela azul com faixa amarela no topo. Também 
 
 - **A porta não aparece:** confira se o cabo é de dados, pois alguns só carregam. Se for, instale o driver do chip USB da sua placa, em geral CP210x ou CH340.
 - **A gravação falha ao conectar:** segure o botão **BOOT** da placa quando aparecer `Connecting...` e solte quando a gravação começar.
-- **A tela fica apagada e o LED da placa pisca:** veja o erro no Monitor Serial. Confira os fios e o endereço da tela: alguns modelos usam `0x3D` em vez de `0x3C`. Nesse caso, mude `ENDERECO_TELA` no começo do `olhosRon.ino`.
+- **A tela fica apagada:** veja o erro no Monitor Serial, que o mostra em qualquer placa. O LED também pisca, mas só se a sua placa tiver um no pino 2; nem todas têm. Confira os fios e o endereço da tela: alguns modelos usam `0x3D` em vez de `0x3C`. Nesse caso, mude `ENDERECO_TELA` no começo do `olhosRon.ino`.
 
 ## Pastas do projeto
 
