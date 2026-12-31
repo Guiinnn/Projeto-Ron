@@ -18,7 +18,7 @@ Para compilar, no PowerShell:
 ## O que falta
 - Tarefa 003: aceita pelo usuário; falta ele autorizar o envio da branch `design/olhos`.
 - Tarefa 004: olhos gravados na placa, a 25 quadros por segundo; falta o usuário avaliar a imagem e aceitar. Branch `feat/olhos-na-placa`, só neste computador.
-- Tarefa 005: sobrancelhas ajustadas à faixa amarela da tela, na branch `design/faixa-amarela`; falta o usuário aprovar na simulação, o QA conferir e gravar na placa. A placa ainda tem a versão anterior.
+- Tarefa 005: sobrancelhas na faixa amarela aprovadas na simulação e pelo QA e gravadas na placa; falta o usuário ver na tela. Branch `design/faixa-amarela`, só neste computador, contém também as tarefas 003 e 004.
 
 ## Observado, sem tarefa aberta
 - `expRaiva.ino` não avisa se a tela falhar ao iniciar.

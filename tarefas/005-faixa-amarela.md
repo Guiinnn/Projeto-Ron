@@ -20,7 +20,14 @@ A tela dele tem uma faixa amarela no topo. Ele escolheu usar a faixa a favor do 
 - O usuário aprova o visual. Só ele julga a aparência.
 
 ## Parecer do QA
-Pendente.
+APROVADO no computador em 2026-12-31 (commit 1eb91f2). Só as sobrancelhas mudaram, e nenhum traço fica em duas cores.
+
+## Teste na placa
+Gravado em 2026-12-31, com autorização. "Tela pronta.", os dois temas sem erro e 25.0 quadros por segundo.
+
+Observado: na primeira leitura depois da gravação, a placa mostrou dezenas de reinícios em menos de 1 segundo e então firmou. Não se repetiu em 45 segundos de escuta nem em 4 reinícios comandados. Causa não confirmada; parece ligada ao fim da gravação pelo cabo. Observar se acontece ao ligar na tomada ou na bateria.
+
+Falta o usuário ver o resultado na tela.
 
 ## Decisão do usuário
 Visual APROVADO na simulação em 2026-12-31, com autorização para gravar na placa se o QA aprovar.
