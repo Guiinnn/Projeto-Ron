@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Ron</title>
+<style>
+  :root { color-scheme: dark; --fundo: #0c2038; --tecla: #17355a; --risco: #2b5280; --azul: #4fc3ff; --amarelo: #ffd21f; --texto: #f2f8ff; --fraco: #a9c3de; }
+  * { box-sizing: border-box; min-width: 0; }
+  html { background: #000; -webkit-text-size-adjust: 100%; }
+  body { margin: 0 auto; max-width: 520px; background: var(--fundo); color: var(--texto); font: 17px/1.35 ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: var(--tecla); border-radius: 18px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:active { background: var(--risco); }
+  :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+
+  /* O rosto fica preso no topo: dá para ver a reação mexendo em qualquer controle. */
+  .topo { position: sticky; top: 0; z-index: 1; background: #000; padding: env(safe-area-inset-top) 0 0; border-radius: 0 0 28px 28px; }
+  .topo canvas { display: block; width: 100%; aspect-ratio: 2; }
+  .situacao { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding: 6px 22px 14px; }
+  .situacao b { font-size: 22px; }
+  .situacao span { color: var(--fraco); font-variant-numeric: tabular-nums; }
+  .aviso { margin: 0; padding: 10px 22px 14px; color: #000; background: var(--amarelo); border-radius: 0 0 28px 28px; }
+  .aviso[hidden] { display: none; }
+
+  main { padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 26px; }
+  h2 { font-size: 17px; margin: 0 6px 10px; }
+  .rostos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .rostos.dois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rostos button { padding: 12px 8px 9px; border: 2px solid transparent; }
+  .rostos canvas { display: block; width: 100%; aspect-ratio: 2; margin-bottom: 6px; }
+  .rostos [aria-pressed=true] { background: #000; border-color: var(--amarelo); }
+  .acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .acoes button { min-height: 60px; font-weight: 700; color: #04121f; background: var(--azul); }
+  .acoes button:active { background: #8ad8ff; }
+  .acoes button[aria-pressed=true] { background: var(--amarelo); }
+  .linha { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 6px; }
+  .linha + .linha { margin-top: 12px; }
+  .linha h2 { margin: 0; }
+  .linha output { font-variant-numeric: tabular-nums; }
+  .passos { display: flex; align-items: center; gap: 6px; }
+  .passos output { width: 74px; text-align: center; font-weight: 700; }
+  .passos button { width: 52px; height: 48px; font-size: 26px; line-height: 1; }
+  .passos button:disabled { opacity: .35; cursor: default; }
+  input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 4px 0 0; background: none; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--amarelo) var(--cheio, 80%), var(--tecla) var(--cheio, 80%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -10px; border-radius: 50%; background: var(--texto); }
+</style>
+</head>
+<body>
+<header class="topo">
+  <canvas id="rosto" width="896" height="448" role="img" aria-label="Rosto do Ron"></canvas>
+  <p class="situacao"><b id="humor">Ron</b><span id="contagem"></span></p>
+  <p class="aviso" id="aviso" role="alert" hidden></p>
+</header>
+<main>
+  <section>
+    <h2>Expressão</h2>
+    <div class="rostos" id="expressoes"></div>
+  </section>
+  <div class="acoes">
+    <button id="demonstracao">Demonstração</button>
+    <button id="dormir">Dormir</button>
+  </div>
+  <section>
+    <div class="linha"><h2 id="nomeBrilho">Brilho</h2><output id="valorBrilho" for="brilho"></output></div>
+    <input type="range" id="brilho" min="5" max="100" step="5" aria-labelledby="nomeBrilho">
+  </section>
+  <section>
+    <h2>Tema</h2>
+    <div class="rostos dois" id="temas"></div>
+  </section>
+  <section>
+    <h2>Cochilo</h2>
+    <div class="linha"><span>Sem comando por</span><div class="passos" id="minutosAcordado"></div></div>
+    <div class="linha"><span>Dorme por</span><div class="passos" id="minutosCochilo"></div></div>
+  </section>
+</main>
+<script src="../design/desenhos.js"></script>
+<script src="../design/desenhos-com-boca.js"></script>
+<script src="../design/animacao.js"></script>
+<script src="../design/dormindo.js"></script>
+<script src="rosto.js"></script>
+<script src="ron-simulado.js"></script>
+<script>
+  // Na placa, só esta linha muda: em vez do Ron simulado, entra o que conversa pela rede.
+  const ron = RonSimulado.criar();
+</script>
+<script src="controles.js"></script>
+</body>
+</html>
