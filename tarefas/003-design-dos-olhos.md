@@ -1,0 +1,28 @@
+# 003 - Design dos olhos e expressões
+
+Data: 2026-12-31
+
+## O que o usuário quer
+Planejar e ver o visual dos olhos e das expressões antes de programar, num estilo parecido com o vídeo de referência que ele enviou.
+
+## Como deve ser
+- Redesenho limpo, com traços simplificados para a tela de 128x64 pontos, cada um aceso ou apagado.
+- Seis expressões: normal, piscar, feliz, bravo, curioso e triste.
+- Olhos grandes, sobrancelhas expressivas, bochechas coradas e boquinha.
+
+## O que não quer
+- Alterar o código do Ron nesta fase.
+
+## Como saber que deu certo
+- O usuário aprova o visual. Só ele julga a aparência.
+- `node testes/testar-desenhos.js` passa: tamanho certo, nada encostando na borda, sem pontos soltos e rosto simétrico (menos no curioso).
+
+## Em aberto
+- Cílios: com ou sem.
+- Cor da tela do usuário.
+
+## Parecer do QA
+Pendente, depois de o usuário aprovar o visual.
+
+## Decisão do usuário
+Pendente.
