@@ -96,6 +96,7 @@ void conectarTela() {
 
 // Os mesmos valores de display.begin(), para o caso de a tela ter perdido a energia por um instante.
 // begin() não serve aqui: ele desliga a tela antes de configurar, e os olhos piscariam.
+// Fica de fora também o comando que para a rolagem, que o Ron não usa.
 void reenviarConfiguracao() {
   static const uint8_t comandos[] = {
     SSD1306_SETDISPLAYCLOCKDIV, 0x80,
@@ -147,6 +148,7 @@ bool tocar(size_t numero) {
       return true;
     }
     if (!telaResponde()) {
+      Serial.println("AVISO: a tela sumiu. Reconectando.");
       conectarTela();
       return false;
     }

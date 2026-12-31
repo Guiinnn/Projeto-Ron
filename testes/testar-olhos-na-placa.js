@@ -126,6 +126,14 @@ for (const tema of TEMAS) {
   estragado.dados[0] = 255;
   estragado.dados[2] = estragado.dados[4] = estragado.dados[6] = estragado.dados[8] = 255;
   conferir(tentar(() => descompactar(estragado, 0)) === null, `${nome}: dados que passariam do fim da tela são recusados`);
+  const ultima = t.totalImagens;
+  const comPosicao = (i, valor) => ({ ...t, posicoes: t.posicoes.map((p, n) => (n === i ? valor : p)) });
+  const ruins = [
+    { ...t, indice: [ultima, ...t.indice.slice(1)] },
+    comPosicao(t.indice[0] + 1, t.tamanhoDados + 2),
+    comPosicao(t.indice[0] + 1, t.posicoes[t.indice[0] + 1] - 2),
+  ].map((ruim) => tentar(() => descompactar(ruim, 0)));
+  conferir(ruins.every((r) => r === null), `${nome}: imagem inexistente, fora dos dados ou incompleta é recusada`);
   conferir(programa.includes(`#include "tema${tema.id}.h"`) && programa.includes(`&tema${tema.id},`), `${nome}: está na lista do olhosRon.ino`);
   const bytes = t.indice.length * 2 + t.posicoes.length * 4 + t.dados.length;
   console.log(`         ${t.totalImagens} imagens diferentes, ${bytes} bytes`);
@@ -153,21 +161,23 @@ function simularLoop(voltas, corrompido) {
     conectarTela: () => passos.push('reconectou'),
     reenviarConfiguracao: () => passos.push('configurou'),
     avisarCorrompido: (t) => passos.push(`aviso ${t.nome}`),
-    esperarProximoQuadro: () => {}, esperarUmSegundoPiscando: () => {},
-    micros: () => 0, Serial: { printf: () => {} },
+    esperarProximoQuadro: (intervalo) => passos.push(`espera${intervalo}`), esperarUmSegundoPiscando: () => {},
+    micros: () => 0, Serial: { printf: () => {}, println: (texto) => passos.push(texto.startsWith('AVISO') ? 'avisou' : texto) },
   };
-  Function(...Object.keys(placa), 'voltas', `'use strict';
+  const bons = Function(...Object.keys(placa), 'voltas', `'use strict';
     const temaBom = [true, true];
     let temasBons = 2, temaAtual = 0;
     ${LOOP}
-    while (voltas--) loop();`)(...Object.values(placa), voltas);
-  return passos.filter((p) => p !== 'quadro').join(' ');
+    while (voltas--) loop();
+    return temasBons;`)(...Object.values(placa), voltas);
+  return `${passos.join(' ')} | temas bons: ${bons}`;
 }
-const inteiro = (tema) => `configurou ${tema}0 ${tema}1 ${tema}2`;
+const mostrou = (quadro) => `${quadro} quadro espera40000`;
+const inteiro = (tema) => `configurou ${[0, 1, 2].map((i) => mostrou(tema + i)).join(' ')}`;
 const conferirPassos = (obtido, esperado, texto) => conferir(obtido === esperado, `${texto}${obtido === esperado ? '' : `\n         esperado: ${esperado}\n         obtido:   ${obtido}`}`);
-conferirPassos(tentar(() => simularLoop(4)), `configurou A0 A1 reconectou ${inteiro('A')} ${inteiro('B')} ${inteiro('A')}`,
+conferirPassos(tentar(() => simularLoop(4)), `configurou ${mostrou('A0')} A1 avisou reconectou ${inteiro('A')} ${inteiro('B')} ${inteiro('A')} | temas bons: 2`,
   'olhosRon.ino: configura a tela a cada tema e, ao reconectar, recomeça o tema atual');
-conferirPassos(tentar(() => simularLoop(3, 'A')), 'configurou A0 aviso A configurou B0 B1 reconectou configurou B0 B1 B2',
+conferirPassos(tentar(() => simularLoop(3, 'A')), `configurou A0 aviso A configurou ${mostrou('B0')} B1 avisou reconectou ${inteiro('B')} | temas bons: 1`,
   'olhosRon.ino: tema corrompido é pulado com aviso');
 console.log(falhas ? `\n${falhas} teste(s) falharam.` : '\nTodos os testes passaram.');
 process.exit(falhas ? 1 : 0);

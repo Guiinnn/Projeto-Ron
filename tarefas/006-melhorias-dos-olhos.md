@@ -21,7 +21,15 @@ Fazer as 4 melhorias pequenas que o QA sugeriu na tarefa 004, com um agente, enq
 - Na placa: 25 quadros por segundo, e os olhos voltam ao recolocar um fio.
 
 ## Parecer do QA
-Pendente.
+APROVADO no computador; falta o teste na placa. Compilou sem avisos.
+
+Sugestões aplicadas depois do parecer: aviso no Monitor Serial quando a tela some, comentário corrigido e teste mais completo. Esses ajustes passam nos testes, mas ainda não foram compilados nem conferidos pelo QA.
+
+Roteiro na placa:
+1. Gravar e abrir o Monitor Serial em 115200. Deixar tocar os 2 temas (42 s): perto de 25 quadros por segundo e nenhuma piscada na troca.
+2. No tema com boca, soltar o fio SDA por 3 segundos: o Monitor avisa que a tela sumiu.
+3. Recolocar o fio: "Tela pronta." e o tema com boca recomeça do início.
+4. Soltar e recolocar bem rápido o VCC da tela, sem encostar em outro pino: os olhos voltam em até 21 segundos.
 
 ## Decisão do usuário
 Pendente.
