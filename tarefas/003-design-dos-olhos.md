@@ -12,6 +12,7 @@ Planejar e ver o visual dos olhos e das expressões antes de programar, num esti
 - Proposta 2, pedida pelo usuário depois de ver a primeira: sem boca, com o olhar transmitindo tudo, e bem carismático.
 - Animação das 6 expressões, para ver no computador, em até 25 quadros por segundo.
 - Versão com boca (proposta 1) animada também, a pedido do usuário, para comparar lado a lado.
+- README sem botões entre os planejados, porque o tema passa a ser trocado por um site.
 
 ## O que não quer
 - Alterar o código do Ron nesta fase.
@@ -26,8 +27,8 @@ Planejar e ver o visual dos olhos e das expressões antes de programar, num esti
 - Cor da tela do usuário.
 
 ## Parecer do QA
-Pendente, depois de o usuário aprovar a animação.
+Pendente.
 
 ## Decisão do usuário
 Visual da proposta 2 (sem boca) APROVADO em 2026-12-31. Falta avaliar a animação.
-Depois pediu a versão com boca animada para comparar e decidiu ficar com as duas, como temas (ver `DECISOES.md`). Falta avaliar o movimento.
+Depois pediu a versão com boca animada para comparar e decidiu ficar com as duas, como temas (ver `DECISOES.md`). Em seguida, mandou seguir com os olhos na placa.

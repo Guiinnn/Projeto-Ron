@@ -1,6 +1,6 @@
 # Plano do Ron
 
-**Situação: proposta de 2026-12-31, à espera da aprovação do usuário.** As decisões já tomadas estão em `DECISOES.md`.
+**Situação: em vigor desde 2026-12-31.** O usuário mandou seguir com os olhos na placa e deixar a escolha da IA para a V.0.3. As decisões estão em `DECISOES.md`.
 
 ## O que é
 Um robozinho amigo, com olhos animados, que vai conversar usando IA. Começa como chaveiro e, no futuro, terá corpo com rodinhas.
@@ -32,6 +32,6 @@ Um robozinho amigo, com olhos animados, que vai conversar usando IA. Começa com
 - O site e a IA passam por revisão de segurança do QA.
 
 ## Em aberto
-- Qual IA usar. O usuário quer uma gratuita: ver `pesquisas/2026-12-31-ia-gratuita.md`.
+- Qual IA usar, a decidir na V.0.3. O usuário quer uma gratuita: ver `pesquisas/2026-12-31-ia-gratuita.md`.
 - Quando entram a bateria e o formato de chaveiro.
 - Cor da tela.

@@ -4,4 +4,5 @@
 |---|---|---|---|
 | 2026-12-31 | Um rosto só | Dois temas, sem boca e com boca, com espaço para mais | 003 |
 | 2026-12-31 | Trocar o tema por um botão (ideia em conversa) | Trocar o tema por um site, para gastar menos peças | 003 |
+| 2026-12-31 | Escolher a IA agora | Escolher só na V.0.3; antes, os olhos na placa | 003 |
 | 2026-12-31 | IA só depois, sem forma definida | Testar a IA primeiro por texto, no site, antes de ter microfone | 003 |

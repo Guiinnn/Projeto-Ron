@@ -8,7 +8,7 @@ Ron é um robozinho amigo, com olhos animados que mostram emoções. A ideia é 
 
 - **Já funciona:** olhos animados com expressão de raiva.
 - **Em andamento:** piscada (só as imagens estão prontas, ainda não está no código).
-- **Planejado para o chaveiro:** novas expressões, botões, bateria recarregável e o formato de chaveiro.
+- **Planejado para o chaveiro:** novas expressões, dois temas de rosto (com e sem boca) trocados por um site, bateria recarregável e o formato de chaveiro.
 - **Planejado para o futuro:** conversa com IA e corpo com rodinhas.
 
 ## O que você vai precisar
