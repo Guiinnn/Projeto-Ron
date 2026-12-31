@@ -30,4 +30,4 @@ Pendente, depois de o usuário aprovar a animação.
 
 ## Decisão do usuário
 Visual da proposta 2 (sem boca) APROVADO em 2026-12-31. Falta avaliar a animação.
-Depois pediu a versão com boca animada para comparar. Falta escolher entre as duas.
+Depois pediu a versão com boca animada para comparar e decidiu ficar com as duas, como temas (ver `DECISOES.md`). Falta avaliar o movimento.

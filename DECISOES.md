@@ -1,0 +1,7 @@
+# Decisões do usuário
+
+| Data | O que era | O que passou a ser | Tarefa |
+|---|---|---|---|
+| 2026-12-31 | Um rosto só | Dois temas, sem boca e com boca, com espaço para mais | 003 |
+| 2026-12-31 | Trocar o tema por um botão (ideia em conversa) | Trocar o tema por um site, para gastar menos peças | 003 |
+| 2026-12-31 | IA só depois, sem forma definida | Testar a IA primeiro por texto, no site, antes de ter microfone | 003 |
