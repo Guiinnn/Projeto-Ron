@@ -10,7 +10,7 @@ Um robozinho amigo, com olhos animados, que vai conversar usando IA. Começa com
 ### V.0.1 - Olhos
 - 6 expressões animadas na tela, com os 2 temas gravados na placa.
 - Cada tema é um pacote separado, com as mesmas expressões e os mesmos movimentos.
-- A tela do usuário tem pontos azuis, sem faixa de outra cor.
+- A tela do usuário é azul, com uma faixa amarela no topo, em geral de 16 linhas. A cor é da própria tela e não muda por programa. Visto na placa em 2026-12-31.
 - Sem Wi-Fi: confirma que o design funciona na tela real.
 
 ### V.0.2 - Site
