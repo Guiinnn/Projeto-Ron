@@ -23,4 +23,4 @@ A tela dele tem uma faixa amarela no topo. Ele escolheu usar a faixa a favor do 
 Pendente.
 
 ## Decisão do usuário
-Pendente.
+Visual APROVADO na simulação em 2026-12-31, com autorização para gravar na placa se o QA aprovar.
