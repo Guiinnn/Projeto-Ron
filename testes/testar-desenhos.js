@@ -50,16 +50,24 @@ for (const [versao, desenhar, digitais] of VERSOES) for (const rosto of nomes) {
 for (const [versao, desenhar] of VERSOES) for (const rosto of [...nomes, 'sequencia']) {
   const nome = `${rosto} ${versao}`, quadroDe = (s) => quadro(rosto, s, desenhar);
   const total = Math.round(duracao(rosto) * QUADROS_POR_SEGUNDO);
-  let vazios = 0, maiorSalto = 0, mudou = false, anterior = quadroDe((total - 1) / QUADROS_POR_SEGUNDO);
+  let vazios = 0, naBorda = 0, maiorSalto = 0, mudou = false, anterior = quadroDe((total - 1) / QUADROS_POR_SEGUNDO);
   for (let i = 0; i < total; i++) {
     const p = quadroDe(i / QUADROS_POR_SEGUNDO);
     if (p.reduce((a, b) => a + b) < 200) vazios++;
+    // Rosto cortado deixa muitos pontos na borda. A veia do bravo só encosta (4 pontos, nenhum perdido), e a lágrima sai por baixo de propósito.
+    let borda = 0;
+    p.forEach((v, k) => {
+      const x = k % L, y = Math.floor(k / L);
+      if (v && (x === 0 || x === L - 1 || y === 0 || (y === A - 1 && x >= 30))) borda++;
+    });
+    naBorda = Math.max(naBorda, borda);
     const salto = p.reduce((soma, v, k) => soma + (v !== anterior[k]), 0);
     if (salto) mudou = true;
     if (i === 0) conferir(salto < 1500, `${nome}: recomeça sem tranco (${salto} pontos)`);
     maiorSalto = Math.max(maiorSalto, salto);
     anterior = p;
   }
+  conferir(naBorda <= 4, `${nome}: nada cortado durante o movimento (${naBorda} na borda)`);
   conferir(mudou && vazios === 0, `${nome}: ${total} quadros, com movimento e sem tela vazia (maior mudança: ${maiorSalto} pontos)`);
 }
 conferir(fs.readFileSync(`${__dirname}/../design/ron-em-movimento.html`, 'utf8').replace(/\r\n/g, '\n') === montar(), 'ron-em-movimento.html está atualizado');

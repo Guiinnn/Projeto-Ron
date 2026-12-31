@@ -27,7 +27,17 @@ Planejar e ver o visual dos olhos e das expressões antes de programar, num esti
 - Cor da tela do usuário.
 
 ## Parecer do QA
-Pendente.
+APROVADO em 2026-12-31 (commit b015361). Os 12 desenhos são idênticos às propostas mostradas, e as páginas funcionam sem erro.
+
+Sugestões atendidas depois do parecer, ainda não conferidas pelo QA:
+- teste que acusa rosto cortado durante o movimento;
+- README com a pasta `design/` e a conversa por texto na ordem do plano.
+
+Sugestões deixadas para o usuário decidir:
+- curioso com boca: falha de 1 ponto no contorno de baixo do olho esquerdo, já presente na proposta 1;
+- README diz "Versão atual: V.0.1", mas pelo plano a V.0.1 só fica pronta com as 6 expressões na placa.
+
+Não conferido: tela real e ritmo de 25 quadros por segundo na placa.
 
 ## Decisão do usuário
 Visual da proposta 2 (sem boca) APROVADO em 2026-12-31. Falta avaliar a animação.

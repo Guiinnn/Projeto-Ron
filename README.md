@@ -8,8 +8,8 @@ Ron é um robozinho amigo, com olhos animados que mostram emoções. A ideia é 
 
 - **Já funciona:** olhos animados com expressão de raiva.
 - **Em andamento:** piscada (só as imagens estão prontas, ainda não está no código).
-- **Planejado para o chaveiro:** novas expressões, dois temas de rosto (com e sem boca) trocados por um site, bateria recarregável e o formato de chaveiro.
-- **Planejado para o futuro:** conversa com IA e corpo com rodinhas.
+- **Planejado para o chaveiro:** novas expressões, dois temas de rosto (com e sem boca) trocados por um site, conversa por texto com IA, bateria recarregável e o formato de chaveiro.
+- **Planejado para o futuro:** conversa por voz e corpo com rodinhas.
 
 ## O que você vai precisar
 
@@ -66,6 +66,7 @@ A ordem dos pinos muda de uma tela para outra. Siga os nomes escritos na sua.
 
 | Pasta | Conteúdo |
 |---|---|
+| `design/` | Desenhos e simulação dos olhos. Baixe o projeto e abra `ron-em-movimento.html` no navegador |
 | `expCod/` | Código das expressões. Hoje só tem a de raiva |
 | `Olhos PNG/Base/` | Imagens do olho se fechando, para a piscada |
 | `Olhos PNG/Raiva/teste/` | Imagens do olho com raiva |
