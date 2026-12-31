@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Ron em movimento: com e sem boca</title>
+<style>
+  body { margin: 0 auto; padding: 20px; max-width: 1240px; background: #20242c; color: #fff; font: 16px system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 0 0 8px; } p { margin: 0 0 14px; color: #b9c0cc; }
+  canvas { display: block; background: #000; }
+  .telas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .grande { width: 100%; } .real { width: 82px; }
+  .tamanho { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: #b9c0cc; }
+  .controles { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  button { font: inherit; color: #fff; background: #343b48; border: 2px solid transparent; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+  button::first-letter { text-transform: uppercase; }
+  button[aria-pressed=true] { border-color: #7fd4ff; }
+  button:focus-visible { outline: 3px solid #fff; }
+</style>
+<h1>Ron em movimento</h1>
+<p id="aviso">As duas versões fazem o mesmo movimento ao mesmo tempo. Escolha uma emoção para comparar.</p>
+<div class="telas" id="telas"></div>
+<div class="controles" id="rostos"><button data-rosto="sequencia">Sequência completa</button></div>
+<div class="controles">
+  <button id="pausa" aria-pressed="false">Pausar</button>
+  <button id="lento" aria-pressed="false">Câmera lenta</button>
+</div>
+<script src="desenhos.js"></script>
+<script src="desenhos-com-boca.js"></script>
+<script src="animacao.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  if (!window.RonAnimado || !window.RonComBoca) $('aviso').textContent = 'Os desenhos não carregaram. Abra o arquivo ron-em-movimento.html, que tem tudo junto.';
+  let escolhido, tempo, ultimo, antes = performance.now();
+
+  function novaTela(largura, classe) {
+    const c = document.createElement('canvas');
+    c.width = largura; c.height = largura / 2; c.className = classe;
+    return c;
+  }
+  const versoes = [['Sem boca', Ron.desenhar], ['Com boca', RonComBoca.desenhar]].map(([titulo, desenhar]) => {
+    const s = document.createElement('section'), h = document.createElement('h2'), d = document.createElement('div');
+    const grande = novaTela(768, 'grande'), real = novaTela(128, 'real');
+    h.textContent = titulo; d.className = 'tamanho'; d.append('Tamanho aproximado real:', real);
+    s.append(h, grande, d); $('telas').append(s);
+    return { desenhar, telas: [grande, real] };
+  });
+  for (const nome of Ron.nomes) {
+    const b = document.createElement('button');
+    b.textContent = nome; b.dataset.rosto = nome; $('rostos').append(b);
+  }
+
+  function pintar(tela, pontos) {
+    const x = tela.getContext('2d'), e = tela.width / Ron.L, vao = e > 2 ? 0.8 : 0;
+    x.fillStyle = '#000'; x.fillRect(0, 0, tela.width, tela.height); 
+    pontos.forEach((v, i) => {
+      const y = Math.floor(i / Ron.L);
+      x.fillStyle = y < 16 ? '#ffd21f' : '#4fc3ff'; // a tela do usuário tem a faixa de cima amarela
+      if (v) x.fillRect((i % Ron.L) * e, y * e, e - vao, e - vao);
+    });
+  }
+  const botoes = document.querySelectorAll('[data-rosto]');
+  function escolher(nome) {
+    escolhido = nome; tempo = 0; ultimo = -1;
+    botoes.forEach((b) => b.setAttribute('aria-pressed', b.dataset.rosto === nome));
+  }
+  botoes.forEach((b) => { b.onclick = () => escolher(b.dataset.rosto); });
+  const ligado = (b) => b.getAttribute('aria-pressed') === 'true';
+  for (const b of [$('pausa'), $('lento')]) b.onclick = () => b.setAttribute('aria-pressed', !ligado(b));
+
+  function passo(agora) {
+    tempo += Math.min(0.1, (agora - antes) / 1000) * (ligado($('pausa')) ? 0 : ligado($('lento')) ? 0.25 : 1);
+    antes = agora;
+    const n = Math.floor(tempo * RonAnimado.QUADROS_POR_SEGUNDO);
+    if (n !== ultimo) {
+      ultimo = n;
+      for (const v of versoes) {
+        const p = RonAnimado.quadro(escolhido, tempo, v.desenhar);
+        v.telas.forEach((t) => pintar(t, p));
+      }
+    }
+    requestAnimationFrame(passo);
+  }
+  escolher('sequencia');
+  requestAnimationFrame(passo);
+</script>
+</html>

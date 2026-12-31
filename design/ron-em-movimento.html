@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Ron em movimento: com e sem boca</title>
+<style>
+  body { margin: 0 auto; padding: 20px; max-width: 1240px; background: #20242c; color: #fff; font: 16px system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 0 0 8px; } p { margin: 0 0 14px; color: #b9c0cc; }
+  canvas { display: block; background: #000; }
+  .telas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .grande { width: 100%; } .real { width: 82px; }
+  .tamanho { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: #b9c0cc; }
+  .controles { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  button { font: inherit; color: #fff; background: #343b48; border: 2px solid transparent; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+  button::first-letter { text-transform: uppercase; }
+  button[aria-pressed=true] { border-color: #7fd4ff; }
+  button:focus-visible { outline: 3px solid #fff; }
+</style>
+<h1>Ron em movimento</h1>
+<p id="aviso">As duas versões fazem o mesmo movimento ao mesmo tempo. Escolha uma emoção para comparar.</p>
+<div class="telas" id="telas"></div>
+<div class="controles" id="rostos"><button data-rosto="sequencia">Sequência completa</button></div>
+<div class="controles">
+  <button id="pausa" aria-pressed="false">Pausar</button>
+  <button id="lento" aria-pressed="false">Câmera lenta</button>
+</div>
+<script>
+// Desenhos das expressões do Ron em 128x64 pontos, cada um aceso (1) ou apagado (0).
+// Serve para planejar o visual. Não é o código que roda na placa.
+(function (raiz) {
+  const L = 128, A = 64;
+
+  function novaTela() {
+    const pontos = new Uint8Array(L * A);
+    const tela = { pontos, dx: 0, dy: 0 }; // dx e dy deslocam o rosto inteiro
+    const por = (x, y, v) => { x += tela.dx; y += tela.dy; if (x >= 0 && x < L && y >= 0 && y < A) pontos[y * L + x] = v; };
+    const area = (dentro, v) => {
+      for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) if (dentro(x, y)) por(x, y, v);
+    };
+    return Object.assign(tela, { por, area });
+  }
+
+  // lado 1 = olho esquerdo da tela; -1 = direito, espelhado.
+  const espelhar = (x, lado) => (lado === 1 ? x : L - 1 - x);
+
+  // Curva suave que passa pelos três pontos; o raio pode mudar do começo ao fim.
+  function curva(t, lado, [x0, y0], [xm, ym], [x1, y1], r0, rm = r0, r1 = r0, v = 1) {
+    const cx = 2 * xm - (x0 + x1) / 2, cy = 2 * ym - (y0 + y1) / 2;
+    for (let i = 0; i <= 200; i++) {
+      const p = i / 200, q = 1 - p;
+      const x = q * q * x0 + 2 * q * p * cx + p * p * x1;
+      const y = q * q * y0 + 2 * q * p * cy + p * p * y1;
+      const r = p < 0.5 ? r0 + (rm - r0) * p * 2 : rm + (r1 - rm) * (p - 0.5) * 2;
+      for (let py = Math.floor(y - r); py <= y + r + 1; py++)
+        for (let px = Math.floor(x - r); px <= x + r + 1; px++)
+          if ((px - x) ** 2 + (py - y) ** 2 <= r * r) t.por(espelhar(px, lado), py, v);
+    }
+  }
+
+  const mistura = (a, b, p) => a + (b - a) * p;
+  const olhoFechado = (t, l) => curva(t, l, [15, 41], [34, 48.5], [53, 41], 1.4, 2.8, 1.4);
+
+  // palpebra: [altura no canto de fora, no canto de dentro]; corta o olho acima dela.
+  // fecho: 0 é aberto, 1 é fechado.
+  // bochecha: altura da pálpebra de baixo no meio do olho; sobe como num sorriso.
+  function olho(t, lado, { cy = 40, rx = 19.7, ry = 19.7, palpebra, bochecha, olhar = [2, 1], iris = [13, 14.3], brilho = 4.7, brilhoEm = [-4, -5], fecho = 0 } = {}) {
+    if (fecho >= 0.85) return olhoFechado(t, lado);
+    const cx = 34, ix = cx + olhar[0], iy = cy + olhar[1];
+    const linha = (x) => 48.5 - ((x - cx) / 19) ** 2 * 7.5; // onde as pálpebras se encontram
+    const topoAberto = (x) => (palpebra ? palpebra[0] + ((x - (cx - rx)) / (2 * rx)) * (palpebra[1] - palpebra[0]) : cy - ry);
+    const baseAberta = (x) => (bochecha ? bochecha + ((x - cx) / rx) ** 2 * 5 : cy + ry);
+    const topo = (x) => (fecho ? mistura(topoAberto(x), linha(x) - 2, fecho) : palpebra ? topoAberto(x) : -99);
+    const base = (x) => (fecho ? mistura(baseAberta(x), linha(x) + 3, fecho) : bochecha ? baseAberta(x) : 99);
+    // folga: espessura do contorno deixado nas pálpebras.
+    const dentro = (x, y, folga) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && y >= topo(x) + folga && y <= base(x) - folga;
+    const pintar = (forma, folga, v) => t.area((x, y) => { const e = espelhar(x, lado); return dentro(e, y, folga) && forma(e, y); }, v);
+    const bola = (dx, dy, r) => (x, y) => (x - ix - dx) ** 2 + (y - iy - dy) ** 2 <= r * r;
+    pintar(() => true, 0, 1);
+    pintar((x, y) => ((x - ix) / iris[0]) ** 2 + ((y - iy) / iris[1]) ** 2 <= 1, 2.5, 0);
+    pintar(bola(...brilhoEm, brilho), 2.5, 1);
+    pintar(bola(5, 6, brilho < 4 ? 1.8 : 2.5), 2.5, 1);
+  }
+
+  const dois = (f) => { f(1); f(-1); };
+  const sobrancelha = (t, l, fora, meio, dentro) => curva(t, l, fora, meio, dentro, 1.4, 2.8, 2.8);
+
+  // As linhas 0 a 15 da tela do usuário são amarelas e o resto é azul. Cada sobrancelha fica inteira
+  // de um lado só, até quando desce na piscada; por isso ela tem um limite de descida.
+
+  // Símbolos de quadrinhos: ajudam a ler a emoção sem a boca.
+  function simbolo(t, x0, y0, linhas) {
+    linhas.forEach((linha, y) => [...linha].forEach((c, x) => { if (c === '#') t.por(x0 + x, y0 + y, 1); }));
+  }
+  const VEIA = ['..##...##..', '..##...##..', '####...####', '####...####', '...........', '...........', '...........',
+    '####...####', '####...####', '..##...##..', '..##...##..'];
+  const DUVIDA = ['.#####.', '#######', '##...##', '.....##', '...####', '..####.', '..##...', '.......', '..##...', '..##...'];
+
+  // m é o movimento do instante. Sem ele, sai o desenho parado que o usuário aprovou.
+  // olharX, olharY: para onde olha; sobe: sobrancelhas; fecho: pálpebras; os demais são de cada rosto.
+  const PARADO = { olharX: 0, olharY: 0, sobe: 0, fecho: 0, dx: 0, dy: 0, simbolo: true, simboloY: 0, lagrima: 0.5, tremor: 0, aperto: 0 };
+
+  const expressoes = {
+    normal(t, m) {
+      dois((l) => {
+        olho(t, l, { olhar: [1 + m.olharX * l, m.olharY], iris: [14.3, 15.6], brilho: 5.6, brilhoEm: [-4, -4.5], fecho: m.fecho });
+        const p = (aberto, fechado) => [mistura(aberto[0], fechado[0], m.fecho), mistura(aberto[1], fechado[1], m.fecho) - m.sobe];
+        sobrancelha(t, l, p([17, 13], [18, 13.6]), p([29, 6.5], [30, 9.5]), p([45, 9], [45, 12]));
+      });
+    },
+    piscar(t, m) {
+      expressoes.normal(t, { ...m, fecho: m.fecho || 1 });
+    },
+    feliz(t, m) {
+      dois((l) => {
+        // Meia-lua: um arco cheio menos outro um pouco mais baixo afina as pontas.
+        if (m.fecho > 0.4) olhoFechado(t, l);
+        else t.area((x, y) => {
+          const e = espelhar(x, l);
+          return y <= 45 && ((e - 34) / 19.7) ** 2 + ((y - 43) / 19.7) ** 2 <= 1 && ((e - 34) / 15) ** 2 + ((y - 47) / 16.7) ** 2 > 1;
+        }, 1);
+        const s = m.sobe;
+        sobrancelha(t, l, [17, 11.4 - s], [29, 4.5 - s], [45, 7 - s]);
+        if (m.simbolo) for (const x of [14, 21, 28]) curva(t, l, [x, 59], [x + 2, 55.5], [x + 4, 52], 1.4);
+      });
+    },
+    bravo(t, m) {
+      dois((l) => {
+        olho(t, l, { cy: 41, ry: 18.7, palpebra: [26 + m.aperto, 42 + m.aperto], bochecha: 57 - m.aperto, olhar: [5 + m.olharX * l, 5], iris: [10, 11], brilho: 3.6, fecho: m.fecho });
+        const d = m.aperto + m.fecho * 3;
+        curva(t, l, [11, 18 + d], [31, 24 + d], [53, 35 + d], 1.8, 3.4, 3.4);
+      });
+      if (m.simbolo) simbolo(t, 116, 1, VEIA);
+    },
+    curioso(t, m) {
+      const x = m.olharX, y = m.olharY, d = m.fecho * 3;
+      olho(t, 1, { cy: 42, ry: 17.7, palpebra: [36, 34], bochecha: 56, olhar: [5 + x, y], iris: [12, 13], brilho: 3.6, brilhoEm: [-4, 0], fecho: m.fecho });
+      sobrancelha(t, 1, [15, 28 + d], [31, 24 + d], [50, 28 + d]);
+      olho(t, -1, { cy: 41, rx: 20.7, ry: 20.7, olhar: [-4 - x, -3 + y], iris: [12.5, 13.5], fecho: m.fecho });
+      const s = Math.max(-2, m.sobe - d);
+      sobrancelha(t, -1, [18, 12 - s], [30, 4.5 - s], [46, 10 - s]);
+      if (m.simbolo) simbolo(t, 118, 3 + m.simboloY, DUVIDA);
+    },
+    triste(t, m) {
+      dois((l) => {
+        olho(t, l, { cy: 42, ry: 18.7, palpebra: [39, 21], olhar: [3 + m.olharX * l, 2 + m.olharY], iris: [13.8, 14.6], brilho: 5.6, brilhoEm: [-4 + m.tremor, -5], fecho: m.fecho });
+        const s = Math.max(-1, m.sobe - m.fecho * 3);
+        sobrancelha(t, l, [15, 12.8 - s], [31, 9 - s], [47, 4 - s]);
+      });
+      if (m.lagrima <= 0) return;
+      // Lágrima só de um lado, com contorno apagado para se separar do olho. Cresce e depois cai.
+      const r = 3.8 * Math.min(1, 0.4 + m.lagrima * 1.2), centro = 50 + m.lagrima * 14;
+      const gota = (x, y, folga) => {
+        const dx = Math.abs(x - 15), dy = y - centro, h = r * 9 / 3.8;
+        return dy >= 0 ? dx * dx + dy * dy <= (r + folga) ** 2 : dy >= -h - folga && dx <= (r + folga) * (1 + dy / (h + folga));
+      };
+      t.area((x, y) => gota(x, y, 1.8), 0);
+      t.area((x, y) => gota(x, y, 0), 1);
+    },
+  };
+
+  function desenhar(nome, movimento) {
+    const t = novaTela();
+    const m = { ...PARADO, ...movimento };
+    t.dx = Math.round(m.dx); t.dy = Math.round(m.dy);
+    expressoes[nome](t, m);
+    return t.pontos;
+  }
+
+  const ferramentas = { novaTela, espelhar, curva, mistura, PARADO };
+  const api = { L, A, desenhar, nomes: Object.keys(expressoes), ferramentas };
+  if (typeof module !== 'undefined') module.exports = api; else raiz.Ron = api;
+})(this);
+</script>
+<script>
+// Proposta 1: rosto com boca. Usa as mesmas ferramentas e movimentos da versão sem boca, para comparar.
+(function (raiz) {
+  const R = typeof module !== 'undefined' ? require('./desenhos.js') : raiz.Ron;
+  const { novaTela, espelhar, curva, mistura, PARADO } = R.ferramentas;
+  const dois = (f) => { f(1); f(-1); };
+  const olhoFechado = (t, l) => curva(t, l, [19, 38], [36, 43], [53, 38], 1.2, 2.3, 1.2);
+
+  // Mesmos parâmetros do olho sem boca; aqui ele é menor e fica mais alto.
+  // O olhar quase não desce: neste tamanho, a íris cortaria o contorno de baixo.
+  function olho(t, lado, { cy = 37, rx = 16.7, ry = 15.7, palpebra, olhar = [2, 1], iris = [10.5, 11.5], tremor = 0, fecho = 0 }) {
+    if (fecho >= 0.85) return olhoFechado(t, lado);
+    const cx = 36, ix = cx + olhar[0], iy = cy + olhar[1];
+    const linha = (x) => 43 - ((x - cx) / 17) ** 2 * 5; // onde as pálpebras se encontram
+    const aberto = (x) => (palpebra ? palpebra[0] + ((x - (cx - rx)) / (2 * rx)) * (palpebra[1] - palpebra[0]) : cy - ry);
+    const topo = (x) => (fecho ? mistura(aberto(x), linha(x) - 2, fecho) : palpebra ? aberto(x) : -1);
+    const base = (x) => (fecho ? mistura(cy + ry, linha(x) + 3, fecho) : 99);
+    const pintar = (forma, folga, v) => t.area((x, y) => { const e = espelhar(x, lado); return y >= topo(e) + folga && y <= base(e) - folga && forma(e, y); }, v);
+    const noOlho = (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+    const bola = (dx, dy, r) => (x, y) => (x - ix - dx) ** 2 + (y - iy - dy) ** 2 <= r * r;
+    pintar(noOlho, 0, 1);
+    pintar((x, y) => noOlho(x, y) && ((x - ix) / iris[0]) ** 2 + ((y - iy) / iris[1]) ** 2 <= 1, 2.5, 0);
+    pintar(bola(-3 + tremor, -4.5, 3.7), 2.5, 1);
+    pintar(bola(4, 5, 1.8), 2.5, 1);
+  }
+
+  const sobrancelha = (t, l, y, fora, meio, dentro) =>
+    curva(t, l, [fora[0], fora[1] + y], [meio[0], meio[1] + y], [dentro[0], dentro[1] + y], 1.2, 2.3, 2.3);
+  // A boca acompanha o olhar de leve.
+  const boca = (t, x, pontas, meio) => curva(t, 1, [57 + x, pontas], [63.5 + x, meio], [70 + x, pontas], 1.2);
+
+  const expressoes = {
+    normal(t, m) {
+      dois((l) => {
+        olho(t, l, { olhar: [2 + m.olharX * l, 1 + m.olharY], fecho: m.fecho });
+        const p = (a, b) => [mistura(a[0], b[0], m.fecho), mistura(a[1], b[1], m.fecho)];
+        sobrancelha(t, l, -m.sobe, p([20, 14], [20, 14]), p([32, 9], [32, 11]), p([46, 12], [46, 12.8]));
+      });
+      boca(t, Math.round(m.olharX * 0.6), 54, 57);
+    },
+    piscar(t, m) {
+      expressoes.normal(t, { ...m, fecho: m.fecho || 1 });
+    },
+    feliz(t, m) {
+      dois((l) => {
+        if (m.fecho > 0.4) olhoFechado(t, l);
+        else t.area((x, y) => {
+          const e = espelhar(x, l);
+          return y <= 41 && ((e - 36) / 16.7) ** 2 + ((y - 40) / 16.7) ** 2 <= 1 && ((e - 36) / 13) ** 2 + ((y - 43) / 14.3) ** 2 > 1;
+        }, 1);
+        sobrancelha(t, l, -m.sobe, [20, 11], [32, 5], [46, 8]);
+        for (const x of [17, 23, 29]) curva(t, l, [x, 52], [x + 1.5, 49], [x + 3, 46], 1.1);
+      });
+      const altura = 9.5 - Math.max(0, m.dy); // abre mais no alto do pulinho, como uma risada
+      t.area((x, y) => y >= 47 && ((x - 63.5) / 8.5) ** 2 + ((y - 47) / altura) ** 2 <= 1, 1);
+    },
+    bravo(t, m) {
+      dois((l) => {
+        olho(t, l, { cy: 38, ry: 14.7, palpebra: [25 + m.aperto, 36 + m.aperto], olhar: [4 + m.olharX * l, 3], iris: [9, 10], fecho: m.fecho });
+        const d = m.aperto + m.fecho * 3;
+        curva(t, l, [16, 17 + d], [33, 22 + d], [52, 31 + d], 1.4, 2.8, 2.8);
+      });
+      boca(t, 0, 58, 55 - m.aperto * 0.4);
+    },
+    curioso(t, m) {
+      const x = m.olharX, y = m.olharY, d = m.fecho * 3;
+      olho(t, 1, { cy: 39, ry: 13.7, palpebra: [33, 33], olhar: [3 + x, 1], iris: [10, 11], fecho: m.fecho });
+      sobrancelha(t, 1, d, [19, 25], [32, 23], [48, 26]);
+      olho(t, -1, { cy: 36, rx: 17.7, ry: 16.7, olhar: [-1 - x, y], iris: [10.7, 11.7], fecho: m.fecho });
+      sobrancelha(t, -1, d - m.sobe, [20, 11], [32, 4], [46, 8]);
+      const cx = 63.5 + Math.round(x * 0.4), r = 4.2 + m.sobe * 0.2; // o "o" encolhe quando ele examina
+      t.area((px, py) => (px - cx) ** 2 + (py - 56) ** 2 <= r * r, 1);
+      t.area((px, py) => (px - cx) ** 2 + (py - 56) ** 2 <= (r - 2.2) ** 2, 0);
+    },
+    triste(t, m) {
+      dois((l) => {
+        olho(t, l, { cy: 36, ry: 14.7, palpebra: [32, 20], olhar: [2 + m.olharX * l, 2], tremor: m.tremor, fecho: m.fecho });
+        // Limite de descida: a sobrancelha não pode passar da faixa amarela para a azul.
+        sobrancelha(t, l, Math.min(1, m.fecho * 3 - m.sobe), [19, 13], [33, 9], [47, 3.8]);
+      });
+      boca(t, Math.round(m.tremor), 58, 54);
+      if (m.lagrima <= 0) return;
+      const r = 3.3 * Math.min(1, 0.4 + m.lagrima * 1.2), centro = 49 + m.lagrima * 14;
+      const gota = (x, y, folga) => {
+        const dx = Math.abs(x - 21), dy = y - centro, h = r * 8 / 3.3;
+        return dy >= 0 ? dx * dx + dy * dy <= (r + folga) ** 2 : dy >= -h - folga && dx <= (r + folga) * (1 + dy / (h + folga));
+      };
+      t.area((x, y) => gota(x, y, 1.8), 0);
+      t.area((x, y) => gota(x, y, 0), 1);
+    },
+  };
+
+  function desenhar(nome, movimento) {
+    const t = novaTela(), m = { ...PARADO, ...movimento };
+    t.dx = Math.round(m.dx); t.dy = Math.round(m.dy);
+    expressoes[nome](t, m);
+    return t.pontos;
+  }
+
+  const api = { desenhar, nomes: Object.keys(expressoes) };
+  if (typeof module !== 'undefined') module.exports = api; else raiz.RonComBoca = api;
+})(this);
+</script>
+<script>
+// Movimento das expressões do Ron: diz como cada rosto está em cada instante.
+// Os valores aqui são o guia para programar a placa depois.
+(function (raiz) {
+  const R = typeof module !== 'undefined' ? require('./desenhos.js') : raiz.Ron;
+  const QUADROS_POR_SEGUNDO = 25;
+
+  // Passa suavemente pelos pontos [instante, valor].
+  function trilha(s, pontos) {
+    if (s <= pontos[0][0]) return pontos[0][1];
+    for (let i = 1; i < pontos.length; i++) {
+      const [s0, v0] = pontos[i - 1], [s1, v1] = pontos[i];
+      if (s <= s1) { const p = (s - s0) / (s1 - s0); return v0 + (v1 - v0) * p * p * (3 - 2 * p); }
+    }
+    return pontos[pontos.length - 1][1];
+  }
+  // Fecha rápido e abre um pouco mais devagar, como uma piscada de verdade.
+  const piscada = (s, inicio, fechar = 0.1, fechado = 0.06, abrir = 0.16) =>
+    trilha(s, [[inicio, 0], [inicio + fechar, 1], [inicio + fechar + fechado, 1], [inicio + fechar + fechado + abrir, 0]]);
+  const onda = (s, periodo) => Math.sin((s / periodo) * 2 * Math.PI);
+
+  const animacoes = {
+    // Olha em volta, pisca uma vez e depois duas seguidas.
+    normal: { duracao: 6, em: (s) => ({
+      olharX: trilha(s, [[0.8, 0], [1, -2.5], [1.9, -2.5], [2.15, 2.5], [3.1, 2.5], [3.3, 0]]),
+      sobe: trilha(s, [[0.8, 0], [1, 1], [3.1, 1], [3.4, 0]]),
+      fecho: Math.max(piscada(s, 2), piscada(s, 4.4), piscada(s, 4.8)),
+    }) },
+    piscar: { duracao: 2, em: (s) => ({ fecho: piscada(s, 0.8) || 0.0001 }) },
+    // Dois pulinhos e uma pausa, com as sobrancelhas acompanhando.
+    feliz: { duracao: 2, em: (s) => ({
+      dy: s < 1.2 ? 2 - 3 * Math.abs(Math.sin((s / 0.6) * Math.PI)) : 2,
+      sobe: s < 1.2 ? 0 : -Math.abs(onda(s - 1.2, 1.6)),
+      simbolo: true,
+    }) },
+    // Aperta os olhos e treme de raiva; a veia pulsa.
+    bravo: { duracao: 3, em: (s) => ({
+      aperto: trilha(s, [[0.3, 0], [0.7, 2.5], [2.4, 2.5], [2.8, 0]]),
+      dx: s > 0.8 && s < 2.2 ? (Math.floor(s * 12.5) % 2 ? 1 : -1) : 0,
+      simbolo: (s % 0.75) < 0.5,
+    }) },
+    // Examina de um lado a outro e levanta a sobrancelha; a interrogação balança.
+    curioso: { duracao: 4, em: (s) => ({
+      olharX: trilha(s, [[0.6, 0], [0.9, -5], [1.8, -5], [2.2, 1], [3.6, 1], [3.9, 0]]),
+      olharY: trilha(s, [[0.6, 0], [0.9, 2], [1.8, 2], [2.2, 0]]),
+      sobe: trilha(s, [[0.6, 0], [0.9, -3], [1.8, -3], [2.05, 0], [2.6, 0], [2.75, -2], [2.95, 0]]),
+      simboloY: Math.round(onda(s, 1)),
+      fecho: piscada(s, 1.9),
+    }) },
+    // O brilho treme, o olhar cai, a lágrima cresce e escorre.
+    triste: { duracao: 4, em: (s) => ({
+      olharY: trilha(s, [[0.5, 0], [1.2, 0.6], [3, 0.6], [3.6, 0]]),
+      sobe: trilha(s, [[0.5, 0], [1.2, -1], [3, -1], [3.6, 0]]),
+      tremor: 0.8 * onda(s, 0.4),
+      lagrima: trilha(s, [[0.4, 0], [1.6, 0.5], [2, 0.5], [2.6, 2]]) % 2,
+      fecho: piscada(s, 3, 0.18, 0.12, 0.3),
+    }) },
+  };
+
+  // Na sequência, uma piscada esconde a troca de um rosto para outro.
+  const SEQUENCIA = [['normal', 6], ['curioso', 4], ['feliz', 4], ['bravo', 3], ['triste', 4]];
+  const TROCA = 0.12;
+  const duracaoSequencia = SEQUENCIA.reduce((soma, [, d]) => soma + d, 0);
+
+  // Devolve os pontos acesos do rosto (ou da 'sequencia') no instante s, em segundos.
+  // desenhar permite usar o mesmo movimento em outra versão do rosto.
+  function quadro(nome, s, desenhar = R.desenhar) {
+    s = Math.floor(s * QUADROS_POR_SEGUNDO + 1e-6) / QUADROS_POR_SEGUNDO;
+    if (nome !== 'sequencia') return desenhar(nome, animacoes[nome].em(s % animacoes[nome].duracao));
+    s %= duracaoSequencia;
+    for (const [rosto, duracao] of SEQUENCIA) {
+      if (s < duracao) {
+        const m = animacoes[rosto].em(s % animacoes[rosto].duracao);
+        const troca = Math.max(1 - s / TROCA, 1 - (duracao - s) / TROCA, 0);
+        return desenhar(rosto, { ...m, fecho: Math.max(m.fecho || 0, troca) });
+      }
+      s -= duracao;
+    }
+  }
+
+  const api = { quadro, QUADROS_POR_SEGUNDO, duracaoSequencia, duracao: (n) => (n === 'sequencia' ? duracaoSequencia : animacoes[n].duracao) };
+  if (typeof module !== 'undefined') module.exports = api; else raiz.RonAnimado = api;
+})(this);
+</script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  if (!window.RonAnimado || !window.RonComBoca) $('aviso').textContent = 'Os desenhos não carregaram. Abra o arquivo ron-em-movimento.html, que tem tudo junto.';
+  let escolhido, tempo, ultimo, antes = performance.now();
+
+  function novaTela(largura, classe) {
+    const c = document.createElement('canvas');
+    c.width = largura; c.height = largura / 2; c.className = classe;
+    return c;
+  }
+  const versoes = [['Sem boca', Ron.desenhar], ['Com boca', RonComBoca.desenhar]].map(([titulo, desenhar]) => {
+    const s = document.createElement('section'), h = document.createElement('h2'), d = document.createElement('div');
+    const grande = novaTela(768, 'grande'), real = novaTela(128, 'real');
+    h.textContent = titulo; d.className = 'tamanho'; d.append('Tamanho aproximado real:', real);
+    s.append(h, grande, d); $('telas').append(s);
+    return { desenhar, telas: [grande, real] };
+  });
+  for (const nome of Ron.nomes) {
+    const b = document.createElement('button');
+    b.textContent = nome; b.dataset.rosto = nome; $('rostos').append(b);
+  }
+
+  function pintar(tela, pontos) {
+    const x = tela.getContext('2d'), e = tela.width / Ron.L, vao = e > 2 ? 0.8 : 0;
+    x.fillStyle = '#000'; x.fillRect(0, 0, tela.width, tela.height); 
+    pontos.forEach((v, i) => {
+      const y = Math.floor(i / Ron.L);
+      x.fillStyle = y < 16 ? '#ffd21f' : '#4fc3ff'; // a tela do usuário tem a faixa de cima amarela
+      if (v) x.fillRect((i % Ron.L) * e, y * e, e - vao, e - vao);
+    });
+  }
+  const botoes = document.querySelectorAll('[data-rosto]');
+  function escolher(nome) {
+    escolhido = nome; tempo = 0; ultimo = -1;
+    botoes.forEach((b) => b.setAttribute('aria-pressed', b.dataset.rosto === nome));
+  }
+  botoes.forEach((b) => { b.onclick = () => escolher(b.dataset.rosto); });
+  const ligado = (b) => b.getAttribute('aria-pressed') === 'true';
+  for (const b of [$('pausa'), $('lento')]) b.onclick = () => b.setAttribute('aria-pressed', !ligado(b));
+
+  function passo(agora) {
+    tempo += Math.min(0.1, (agora - antes) / 1000) * (ligado($('pausa')) ? 0 : ligado($('lento')) ? 0.25 : 1);
+    antes = agora;
+    const n = Math.floor(tempo * RonAnimado.QUADROS_POR_SEGUNDO);
+    if (n !== ultimo) {
+      ultimo = n;
+      for (const v of versoes) {
+        const p = RonAnimado.quadro(escolhido, tempo, v.desenhar);
+        v.telas.forEach((t) => pintar(t, p));
+      }
+    }
+    requestAnimationFrame(passo);
+  }
+  escolher('sequencia');
+  requestAnimationFrame(passo);
+</script>
+</html>
