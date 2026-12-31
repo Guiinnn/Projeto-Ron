@@ -6,8 +6,7 @@ Ron é um robozinho amigo, com olhos animados que mostram emoções. A ideia é 
 
 ## Situação atual
 
-- **Já funciona:** olhos animados com expressão de raiva.
-- **Em andamento:** olhos com cinco expressões (normal, curioso, feliz, bravo e triste), piscadas e dois temas de rosto, sem boca e com boca. O código está pronto e compila, mas ainda falta testar na placa.
+- **Já funciona:** olhos com cinco expressões (normal, curioso, feliz, bravo e triste), piscadas e dois temas de rosto, sem boca e com boca. Testado na placa, a 25 quadros por segundo.
 - **Planejado para o chaveiro:** trocar o tema por um site, conversa por texto com IA, bateria recarregável e o formato de chaveiro.
 - **Planejado para o futuro:** conversa por voz e corpo com rodinhas.
 
@@ -44,6 +43,8 @@ Faça as ligações com o cabo USB desconectado.
 | SCL | GPIO 22 |
 
 A ordem dos pinos muda de uma tela para outra. Siga os nomes escritos na sua.
+
+Os desenhos foram ajustados para a tela azul com faixa amarela no topo. Também funcionam em telas de uma cor só.
 
 ## Como rodar
 

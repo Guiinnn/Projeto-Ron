@@ -27,7 +27,9 @@ Gravado em 2026-12-31, com autorização. "Tela pronta.", os dois temas sem erro
 
 Observado: na primeira leitura depois da gravação, a placa mostrou dezenas de reinícios em menos de 1 segundo e então firmou. Não se repetiu em 45 segundos de escuta nem em 4 reinícios comandados. Causa não confirmada; parece ligada ao fim da gravação pelo cabo. Observar se acontece ao ligar na tomada ou na bateria.
 
-Falta o usuário ver o resultado na tela.
+O usuário viu na tela e aceitou.
 
 ## Decisão do usuário
 Visual APROVADO na simulação em 2026-12-31, com autorização para gravar na placa se o QA aprovar.
+
+ACEITO na placa em 2026-12-31, com autorização para enviar ao GitHub.

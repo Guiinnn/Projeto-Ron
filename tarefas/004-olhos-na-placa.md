@@ -39,7 +39,7 @@ Gravado em 2026-12-31 num ESP32-D0WD-V3 de 4 MB, porta COM3, com autorização d
 - temas sem boca e com boca carregados, sem erro;
 - 25.0 quadros por segundo nos dois temas.
 
-O usuário viu os rostos "direitinho", mas notou a faixa amarela no topo da tela. Falta decidir o que fazer com ela.
+O usuário viu os rostos "direitinho", mas notou a faixa amarela no topo da tela. Resolvido na tarefa 005.
 
 ## Decisão do usuário
-Pendente.
+ACEITO em 2026-12-31, já com o ajuste da tarefa 005.
