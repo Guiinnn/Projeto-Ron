@@ -39,4 +39,4 @@ APROVADO em 2026-12-31 (commit 0a98025), na terceira conferência. As duas prime
 Não conferido: envio real ao GitHub, GitHub Desktop e VS Code.
 
 ## Decisão do usuário
-Pendente.
+ACEITO em 2026-12-31, com autorização para enviar a branch `docs/readme`.
