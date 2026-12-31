@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <meta charset="utf-8">
-<title>Ron: proposta dos olhos</title>
+<title>Ron: proposta 2, sem boca</title>
 <style>
   body { margin: 0; padding: 24px; background: #20242c; color: #fff; font: 18px system-ui, sans-serif; }
   h1 { font-size: 24px; margin: 0 0 4px; } p { margin: 0 0 20px; color: #b9c0cc; }
@@ -10,7 +10,7 @@
   figure { margin: 0; } canvas { background: #000; display: block; }
   .real { display: flex; gap: 14px; margin-top: 24px; align-items: center; }
 </style>
-<h1>Ron: proposta dos olhos</h1>
+<h1>Ron: proposta 2, sem boca</h1>
 <p>Cada quadradinho é um ponto da tela de 128x64. A cor real depende do modelo da tela.</p>
 <main id="grade"></main>
 <div class="real" id="real"><span>Tamanho aproximado da tela de 0,96":</span></div>
@@ -25,10 +25,10 @@
     if (largura) c.style.width = largura + 'px';
     return c;
   }
-  for (const nome of [...Ron.nomes, ...Ron.variantes]) {
+  for (const nome of Ron.nomes) {
     const f = document.createElement('figure'), h = document.createElement('h2');
     h.textContent = nome; f.append(h, pintar(nome, 4)); grade.append(f);
-    if (Ron.nomes.includes(nome)) real.append(pintar(nome, 2, 82));
+    real.append(pintar(nome, 2, 82));
   }
 </script>
 </html>

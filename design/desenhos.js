@@ -15,10 +15,6 @@
   // lado 1 = olho esquerdo da tela; -1 = direito, espelhado.
   const espelhar = (x, lado) => (lado === 1 ? x : L - 1 - x);
 
-  function elipse(t, cx, cy, rx, ry, v) {
-    t.area((x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1, v);
-  }
-
   // Curva suave que passa pelos três pontos; o raio pode mudar do começo ao fim.
   function curva(t, lado, [x0, y0], [xm, ym], [x1, y1], r0, rm = r0, r1 = r0, v = 1) {
     const cx = 2 * xm - (x0 + x1) / 2, cy = 2 * ym - (y0 + y1) / 2;
@@ -33,97 +29,90 @@
     }
   }
 
-  // palpebra: [altura no canto de fora, altura no canto de dentro]; corta o olho acima dela.
-  function olho(t, lado, { cy = 37, rx = 16.7, ry = 15.7, palpebra, olhar = [2, 1], iris = [10.5, 11.5] } = {}) {
-    const cx = 36;
-    const noOlho = (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
-    const corte = (x) => (palpebra ? palpebra[0] + ((x - (cx - rx)) / (2 * rx)) * (palpebra[1] - palpebra[0]) : -1);
-    const ix = cx + olhar[0], iy = cy + olhar[1];
-    t.area((x, y) => { const e = espelhar(x, lado); return noOlho(e, y) && y >= corte(e); }, 1);
-    t.area((x, y) => {
-      const e = espelhar(x, lado);
-      return noOlho(e, y) && y >= corte(e) + 2.5 && ((e - ix) / iris[0]) ** 2 + ((y - iy) / iris[1]) ** 2 <= 1;
-    }, 0);
-    const brilho = (dx, dy, r) => t.area((x, y) => {
-      const e = espelhar(x, lado);
-      return y >= corte(e) + 2.5 && (e - ix - dx) ** 2 + (y - iy - dy) ** 2 <= r * r;
-    }, 1);
-    brilho(-3, -4.5, 3.7);
-    brilho(4, 5, 1.8);
+  // palpebra: [altura no canto de fora, no canto de dentro]; corta o olho acima dela.
+  // bochecha: altura da pálpebra de baixo no meio do olho; sobe como num sorriso.
+  function olho(t, lado, { cy = 40, rx = 19.7, ry = 19.7, palpebra, bochecha, olhar = [2, 1], iris = [13, 14.3], brilho = 4.7, brilhoEm = [-4, -5] } = {}) {
+    const cx = 34, ix = cx + olhar[0], iy = cy + olhar[1];
+    const topo = (x) => (palpebra ? palpebra[0] + ((x - (cx - rx)) / (2 * rx)) * (palpebra[1] - palpebra[0]) : -99);
+    const base = (x) => (bochecha ? bochecha + ((x - cx) / rx) ** 2 * 5 : 99);
+    // folga: espessura do contorno deixado nas pálpebras.
+    const dentro = (x, y, folga) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && y >= topo(x) + folga && y <= base(x) - folga;
+    const pintar = (forma, folga, v) => t.area((x, y) => { const e = espelhar(x, lado); return dentro(e, y, folga) && forma(e, y); }, v);
+    const bola = (dx, dy, r) => (x, y) => (x - ix - dx) ** 2 + (y - iy - dy) ** 2 <= r * r;
+    pintar(() => true, 0, 1);
+    pintar((x, y) => ((x - ix) / iris[0]) ** 2 + ((y - iy) / iris[1]) ** 2 <= 1, 2.5, 0);
+    pintar(bola(...brilhoEm, brilho), 2.5, 1);
+    pintar(bola(5, 6, brilho < 4 ? 1.8 : 2.5), 2.5, 1);
   }
 
   const dois = (f) => { f(1); f(-1); };
+  const sobrancelha = (t, l, fora, meio, dentro) => curva(t, l, fora, meio, dentro, 1.4, 2.8, 2.8);
 
-  function cilios(t, lado) {
-    curva(t, lado, [25, 24], [19, 21], [13, 20], 2, 1.5, 0.8);
-    curva(t, lado, [21, 30], [16, 28], [12, 28], 1.6, 1.3, 0.8);
+  // Símbolos de quadrinhos: ajudam a ler a emoção sem a boca.
+  function simbolo(t, x0, y0, linhas) {
+    linhas.forEach((linha, y) => [...linha].forEach((c, x) => { if (c === '#') t.por(x0 + x, y0 + y, 1); }));
   }
+  const VEIA = ['..##...##..', '..##...##..', '####...####', '####...####', '...........', '...........', '...........',
+    '####...####', '####...####', '..##...##..', '..##...##..'];
+  const DUVIDA = ['.#####.', '#######', '##...##', '.....##', '...####', '..####.', '..##...', '.......', '..##...', '..##...'];
 
   const expressoes = {
     normal(t) {
-      dois((l) => { olho(t, l); curva(t, l, [20, 14], [32, 9], [46, 12], 1.2, 2.3, 2.3); });
-      curva(t, 1, [57, 54], [63.5, 57], [70, 54], 1.2);
+      dois((l) => { olho(t, l, { olhar: [1, 0], iris: [14.3, 15.6], brilho: 5.6, brilhoEm: [-4, -4.5] });
+        sobrancelha(t, l, [17, 13], [29, 6.5], [45, 9]); });
     },
     piscar(t) {
       dois((l) => {
-        curva(t, l, [19, 38], [36, 43], [53, 38], 1.2, 2.3, 1.2);
-        curva(t, l, [20, 18], [32, 14], [46, 17], 1.2, 2.3, 2.3);
+        curva(t, l, [15, 41], [34, 48.5], [53, 41], 1.4, 2.8, 1.4);
+        sobrancelha(t, l, [18, 21], [30, 15], [45, 17]);
       });
-      curva(t, 1, [57, 54], [63.5, 57], [70, 54], 1.2);
     },
     feliz(t) {
       dois((l) => {
         // Meia-lua: um arco cheio menos outro um pouco mais baixo afina as pontas.
         t.area((x, y) => {
           const e = espelhar(x, l);
-          return y <= 41 && ((e - 36) / 16.7) ** 2 + ((y - 40) / 16.7) ** 2 <= 1 && ((e - 36) / 13) ** 2 + ((y - 43) / 14.3) ** 2 > 1;
+          return y <= 45 && ((e - 34) / 19.7) ** 2 + ((y - 43) / 19.7) ** 2 <= 1 && ((e - 34) / 15) ** 2 + ((y - 47) / 16.7) ** 2 > 1;
         }, 1);
-        curva(t, l, [20, 11], [32, 5], [46, 8], 1.2, 2.3, 2.3);
-        for (const x of [17, 23, 29]) curva(t, l, [x, 52], [x + 1.5, 49], [x + 3, 46], 1.1);
+        sobrancelha(t, l, [17, 12], [29, 4.5], [45, 7]);
+        for (const x of [14, 21, 28]) curva(t, l, [x, 59], [x + 2, 55.5], [x + 4, 52], 1.4);
       });
-      t.area((x, y) => y >= 47 && ((x - 63.5) / 8.5) ** 2 + ((y - 47) / 9.5) ** 2 <= 1, 1);
     },
     bravo(t) {
       dois((l) => {
-        olho(t, l, { cy: 38, ry: 14.7, palpebra: [25, 36], olhar: [4, 3], iris: [9, 10] });
-        curva(t, l, [16, 17], [33, 22], [52, 31], 1.4, 2.8, 2.8);
+        olho(t, l, { cy: 41, ry: 18.7, palpebra: [26, 42], bochecha: 57, olhar: [5, 5], iris: [10, 11], brilho: 3.6 });
+        curva(t, l, [11, 16], [31, 23], [53, 35], 1.8, 3.4, 3.4);
       });
-      curva(t, 1, [57, 58], [63.5, 55], [70, 58], 1.2);
+      simbolo(t, 116, 1, VEIA);
     },
     curioso(t) {
-      olho(t, 1, { cy: 39, ry: 13.7, palpebra: [33, 33], olhar: [3, 1] });
-      curva(t, 1, [19, 25], [32, 23], [48, 26], 1.2, 2.3, 2.3);
-      olho(t, -1, { cy: 36, rx: 17.7, ry: 16.7, olhar: [-1, 0], iris: [10.7, 11.7] });
-      curva(t, -1, [20, 11], [32, 4], [46, 8], 1.2, 2.3, 2.3);
-      elipse(t, 63.5, 56, 4.2, 4.2, 1);
-      elipse(t, 63.5, 56, 2, 2, 0);
+      olho(t, 1, { cy: 42, ry: 17.7, palpebra: [36, 34], bochecha: 56, olhar: [5, 0], iris: [12, 13], brilho: 3.6, brilhoEm: [-4, 0] });
+      sobrancelha(t, 1, [15, 28], [31, 24], [50, 28]);
+      olho(t, -1, { cy: 41, rx: 20.7, ry: 20.7, olhar: [-4, -3], iris: [12.5, 13.5] });
+      sobrancelha(t, -1, [18, 12], [30, 4.5], [46, 10]);
+      simbolo(t, 118, 3, DUVIDA);
     },
     triste(t) {
       dois((l) => {
-        olho(t, l, { cy: 36, ry: 14.7, palpebra: [32, 20], olhar: [2, 2] });
-        curva(t, l, [19, 23], [33, 17], [46, 9], 1.2, 2.3, 2.3);
+        olho(t, l, { cy: 42, ry: 18.7, palpebra: [39, 21], olhar: [3, 2], iris: [13.8, 14.6], brilho: 5.6 });
+        sobrancelha(t, l, [14, 28], [30, 18], [47, 6]);
       });
       // Lágrima só de um lado, com contorno apagado para se separar do olho.
       const gota = (x, y, folga) => {
-        const dx = Math.abs(x - 21), dy = y - 56;
-        return dy >= 0 ? dx * dx + dy * dy <= (3.3 + folga) ** 2 : dy >= -8 - folga && dx <= (3.3 + folga) * (1 + dy / (8 + folga));
+        const dx = Math.abs(x - 15), dy = y - 57;
+        return dy >= 0 ? dx * dx + dy * dy <= (3.8 + folga) ** 2 : dy >= -9 - folga && dx <= (3.8 + folga) * (1 + dy / (9 + folga));
       };
       t.area((x, y) => gota(x, y, 1.8), 0);
       t.area((x, y) => gota(x, y, 0), 1);
-      curva(t, 1, [57, 58], [63.5, 54], [70, 58], 1.2);
     },
-  };
-
-  const variantes = {
-    'normal com cílios'(t) { expressoes.normal(t); dois((l) => cilios(t, l)); },
   };
 
   function desenhar(nome) {
     const t = novaTela();
-    (expressoes[nome] || variantes[nome])(t);
+    expressoes[nome](t);
     return t.pontos;
   }
 
-  const api = { L, A, desenhar, nomes: Object.keys(expressoes), variantes: Object.keys(variantes) };
+  const api = { L, A, desenhar, nomes: Object.keys(expressoes) };
   if (typeof module !== 'undefined') module.exports = api; else raiz.Ron = api;
 })(this);

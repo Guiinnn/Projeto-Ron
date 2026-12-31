@@ -8,7 +8,8 @@ Planejar e ver o visual dos olhos e das expressões antes de programar, num esti
 ## Como deve ser
 - Redesenho limpo, com traços simplificados para a tela de 128x64 pontos, cada um aceso ou apagado.
 - Seis expressões: normal, piscar, feliz, bravo, curioso e triste.
-- Olhos grandes, sobrancelhas expressivas, bochechas coradas e boquinha.
+- Proposta 1: olhos grandes, sobrancelhas, bochechas coradas e boquinha.
+- Proposta 2, pedida pelo usuário depois de ver a primeira: sem boca, com o olhar transmitindo tudo, e bem carismático.
 
 ## O que não quer
 - Alterar o código do Ron nesta fase.
