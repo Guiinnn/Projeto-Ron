@@ -34,7 +34,7 @@ Casos raros que também passam, apontados pelo QA:
 - senha dentro de `strcpy`, de comparação com `==`, de endereço de site ou de Wi-Fi corporativo (WPA2).
 
 ## Parecer do QA
-APROVADO em 2026-12-31 (commit 0a98025), na terceira conferência. As duas primeiras reprovaram (ver erros 2 e 3 em `ERROS.md`).
+APROVADO em 2026-12-31 (commit 97e63ae), na terceira conferência. As duas primeiras reprovaram (ver erros 2 e 3 em `ERROS.md`).
 
 Não conferido: envio real ao GitHub, GitHub Desktop e VS Code.
 
