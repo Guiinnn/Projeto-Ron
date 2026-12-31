@@ -8,7 +8,7 @@ Data: 2026-12-31
 - **Como saber que deu certo:** o teste da trava passa e, depois do merge na `main`, "Shell" some da lista.
 
 ## Parecer do QA
-Pendente.
+APROVADO. "Shell" sumir da lista só dá para conferir depois do merge.
 
 ## Decisão do usuário
 Pendente.

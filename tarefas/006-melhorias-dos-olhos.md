@@ -23,7 +23,7 @@ Fazer as 4 melhorias pequenas que o QA sugeriu na tarefa 004, com um agente, enq
 ## Parecer do QA
 APROVADO no computador; falta o teste na placa. Compilou sem avisos.
 
-Sugestões aplicadas depois do parecer: aviso no Monitor Serial quando a tela some, comentário corrigido e teste mais completo. Esses ajustes passam nos testes, mas ainda não foram compilados nem conferidos pelo QA.
+Sugestões aplicadas depois do parecer: aviso no Monitor Serial quando a tela some, comentário corrigido e teste mais completo. O programa ajustado compilou sem avisos. O QA reprovou o teste por não provar uma das proteções (erro 5); corrigido, falta ele confirmar.
 
 Roteiro na placa:
 1. Gravar e abrir o Monitor Serial em 115200. Deixar tocar os 2 temas (42 s): perto de 25 quadros por segundo e nenhuma piscada na troca.
