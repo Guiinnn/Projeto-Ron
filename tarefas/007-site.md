@@ -14,6 +14,12 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - Visual combinado com o Ron: fundo escuro, azul e amarelo, botões grandes e o rosto dele se mexendo no topo. Feito primeiro para o celular.
 - O usuário vai mudar bastante o visual: a primeira versão é mostrada no computador, com um Ron simulado, e só vai para a placa depois que ele aprovar.
 
+### Visual pedido em 2026-12-31, depois da primeira versão
+- Estilo das duas primeiras imagens enviadas pelo usuário: fundo azul enevoado, letras finas, cartões e botões de vidro.
+- Ao fundo, um robô de capuz como o da terceira imagem, com o rosto do Ron.
+- O robô é uma animação 3D: ao escolher uma expressão, rosto e corpo mudam de forma contínua, sem corte.
+- Substitui o visual anterior, de fundo escuro com o rosto em pontos no topo. A telinha da placa continua em pontos.
+
 ### Comportamento
 - Expressão escolhida dura 10 segundos e volta ao normal.
 - Sem comandos: rosto normal, olhando em volta e piscando.

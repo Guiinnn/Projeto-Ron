@@ -5,6 +5,8 @@ const { L, A } = require('../design/desenhos.js');
 const dormindo = require('../design/dormindo.js');
 const { criar, TEMAS, EXPRESSOES } = require('../site/ron-simulado.js');
 const { pontosDoEstado } = require('../site/rosto.js');
+const modelo = require('../site/modelo3d.js');
+const face = require('../site/face.js');
 const { montar, montarPagina } = require('../site/montar.js');
 let falhas = 0;
 const conferir = (ok, texto) => { console.log(`${ok ? 'ok    ' : 'FALHOU'} - ${texto}`); if (!ok) falhas++; };
@@ -81,6 +83,35 @@ for (const tema of TEMAS) {
     conferir(await recusa(r.comando(nome, valor)), `recusa ${nome} = ${JSON.stringify(valor)}`);
   r.simularQueda(true);
   conferir(await recusa(r.estado()) && await recusa(r.comando('dormir')), 'sem conexão, avisa em vez de fingir que deu certo');
+
+  // O corpo 3D: malhas completas, e o visor sem atravessar o capuz (já deixou riscos pretos na lateral).
+  for (const [nome, peca] of Object.entries(modelo.PECAS)) {
+    const { dados, indices } = modelo.criarMalha(peca), vertices = dados.length / 8;
+    conferir(vertices > 100 && dados.every(Number.isFinite) && indices.every((i) => i < vertices), `3D, ${nome}: malha completa (${vertices} vértices)`);
+  }
+  let parede = Infinity;
+  for (let x = 0; x <= 1.5; x += 0.02) for (let y = -1.2; y <= 1.3; y += 0.02) for (let z = -0.1; z <= 0.4; z += 0.05)
+    if (modelo.visor(x, y, z) <= 0) parede = Math.min(parede, -modelo.casca(x, y, z));
+  conferir(parede > 0.07, `3D: o visor não atravessa o capuz (${parede.toFixed(3)})`);
+
+  // Trocar de rosto não pode dar salto: compara a mudança de cada número entre dois instantes de 1/60 s.
+  const rostos = TEMAS.flatMap((tema) => EXPRESSOES.map((expressao) => ({ modo: expressao === 'normal' ? 'normal' : 'expressao', tema, expressao })).concat({ modo: 'cochilo', tema, expressao: 'normal' }));
+  let maiorPasso = 0, longe = 0, invalidos = 0;
+  for (const de of rostos) for (const para of rostos) {
+    if (de === para) continue;
+    const animar = face.criarAnimador();
+    let agora = 0, r;
+    for (let i = 0; i < 30; i++, agora += 1 / 60) r = animar(de, 1, agora, 1 / 60);
+    for (let i = 0; i < 150; i++, agora += 1 / 60) {
+      const antes = r.lista;
+      r = animar(para, 1, agora, 1 / 60);
+      r.lista.forEach((v, k) => { if (!Number.isFinite(v)) invalidos++; if (i < 40) maiorPasso = Math.max(maiorPasso, Math.abs(v - antes[k])); });
+    }
+    const alvo = face.emLista(face.rostoDoEstado(para, 1));
+    longe = Math.max(longe, ...r.lista.map((v, k) => Math.abs(v - alvo[k])));
+  }
+  conferir(!invalidos && maiorPasso < 3, `rosto liso: muda de qualquer expressão para outra sem salto (${maiorPasso.toFixed(2)} ponto por quadro)`);
+  conferir(longe < 0.05, 'rosto liso: chega exatamente à expressão escolhida');
 
   // Tudo que o Ron pode mostrar precisa ter desenho.
   let vazios = 0;

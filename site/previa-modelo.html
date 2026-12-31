@@ -25,10 +25,18 @@
   <button id="pular">Pular a espera</button>
   <p>Avança até 3 segundos antes da próxima mudança, como o início do cochilo.</p>
   <label><input type="checkbox" id="queda"> Simular o Ron sem conexão</label>
+  <label><input type="checkbox" id="barras"> Altura com as barras do Safari</label>
+  <h2>Como fica na telinha do Ron</h2>
+  <figure><canvas id="telinha" width="768" height="384"></canvas></figure>
   <h2>Proposta do rosto dormindo</h2>
   <figure><canvas data-tema="sem-boca" width="768" height="384"></canvas><figcaption>Sem boca</figcaption></figure>
   <figure><canvas data-tema="com-boca" width="768" height="384"></canvas><figcaption>Com boca</figcaption></figure>
 </aside>
+<script src="../design/desenhos.js"></script>
+<script src="../design/desenhos-com-boca.js"></script>
+<script src="../design/animacao.js"></script>
+<script src="../design/dormindo.js"></script>
+<script src="rosto.js"></script>
 <script>
   const celular = document.getElementById('celular');
   celular.srcdoc = /*PAGINA*/'';
@@ -36,12 +44,16 @@
   const naPagina = (nome) => celular.contentWindow.eval(nome);
   document.getElementById('pular').onclick = () => naPagina('ron').pularEspera();
   document.getElementById('queda').onchange = (e) => naPagina('ron').simularQueda(e.target.checked);
+  document.getElementById('barras').onchange = (e) => { celular.style.height = e.target.checked ? '719px' : ''; };
   celular.onload = () => {
-    celular.contentDocument.documentElement.style.scrollbarWidth = 'none'; // no iPhone ela não ocupa espaço
-    const rosto = naPagina('RonRosto');
     document.getElementById('queda').checked = false;
+    let estado = null, em = 0;
+    const consultar = () => naPagina('ron').estado().then((e) => { estado = e; em = performance.now(); }, () => { estado = null; }); // a queda já é avisada na página
     setInterval(() => {
-      for (const c of document.querySelectorAll('[data-tema]')) rosto.pintar(c, rosto.dormindo.quadro(performance.now() / 1000, c.dataset.tema));
+      const agora = performance.now(), passou = (agora - em) / 1000;
+      if (!estado || passou > 0.2) consultar();
+      if (estado) RonRosto.pintar(document.getElementById('telinha'), RonRosto.pontosDoEstado(estado, estado.passaram + passou, estado.faltam === null ? null : Math.max(0, estado.faltam - passou)), { brilho: estado.brilho });
+      for (const c of document.querySelectorAll('[data-tema]')) RonRosto.pintar(c, RonDormindo.quadro(agora / 1000, c.dataset.tema));
     }, 40);
   };
 </script>
