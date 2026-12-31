@@ -19,7 +19,7 @@ novo_projeto() {
   git config user.email teste@example.com
   git config commit.gpgsign false
   git config core.autocrlf false
-  git config core.hooksPath "$raiz/.githooks"
+  bash "$raiz/.githooks/instalar.sh" > /dev/null || exit 1
   git remote add origin "$dir/remoto.git"
   salvar "leia.txt" "projeto limpo"
 }
@@ -30,9 +30,9 @@ salvar() { # arquivo, conteúdo, mensagem opcional
   git add -A -f && git commit -q -m "${3:-commit de teste}" || exit 1
 }
 
-conferir() { # esperado (passa ou bloqueia), nome do caso
+conferir() { # esperado (passa ou bloqueia), nome do caso, o que enviar (opcional)
   local saida resultado
-  if saida=$(git push -q origin HEAD:refs/heads/teste 2>&1); then resultado=passa; else resultado=bloqueia; fi
+  if saida=$(git push -q origin "${3:-HEAD:refs/heads/teste}" 2>&1); then resultado=passa; else resultado=bloqueia; fi
   # Exige a mensagem da trava, para um push que falhou por outro motivo não contar como bloqueio.
   if [ "$resultado" = bloqueia ] && [[ "$saida" != *"ENVIO BLOQUEADO"* ]]; then resultado="erro inesperado"; fi
   if [[ "$saida" == *"$F"* ]]; then resultado="mostrou a senha"; fi
@@ -63,12 +63,33 @@ novo_projeto
 salvar "tarefa.md" 'Trocar "é um chaveiro" por "será um chaveiro" no texto'
 conferir passa "texto com a palavra chaveiro entre aspas"
 
+novo_projeto
+salvar "a.ino" 'const char* chaveiro = "Ron o robo"; String compass = "norte"; String passo = "direita";'
+salvar "b.ino" 'Serial.println("Digite a senha: "); Serial.println("obrigado");'
+salvar "c.ino" 'String password = lerSenha(); token = proximo;'
+salvar "d.txt" "MAX_TOKENS=2048000"
+salvar "e.txt" 'password = "SUA_SENHA_AQUI"'
+salvar "f.txt" "API_KEY=sua_chave_aqui"
+salvar ".env.example" "WIFI_PASS="
+conferir passa "código comum e modelos para preencher"
+
 barrar "senha em variável C++" "a.ino" "const char* pass""word = \"$F\";"
 barrar "senha em vetor" "a.ino" "char sen""ha[] = \"$F\";"
 barrar "senha em define" "a.ino" "#define WIFI_PA""SS \"$F\""
 barrar "senha direto no WiFi.begin" "a.ino" "WiFi.beg""in(\"casa\", \"$F\");"
 barrar "senha em JSON" "a.json" "{\"tok""en\": \"$F\"}"
 barrar "variável sem aspas" "config.txt" "DB_PASS""WORD=$F"
+barrar "minúsculas sem aspas" "a.txt" "sen""ha=$F"
+barrar "configuração YAML" "a.yml" "pass""word: $F"
+barrar "comentário no código" "a.ino" "// pass""word: $F"
+barrar "espaços em volta do igual" "a.txt" "WIFI_PA""SS = $F"
+barrar "senha só com letras em configuração" "a.txt" "sen""ha=minhacasa"
+barrar "wifiMulti.addAP" "a.ino" "wifiMul""ti.addAP(\"casa\", \"$F\");"
+barrar "vetor com PROGMEM" "a.ino" "const char pass""word[] PROGMEM = \"$F\";"
+barrar "String com PROGMEM" "a.ino" "static const String WIFI_PASS""WORD PROGMEM = \"$F\";"
+barrar "senha com apóstrofo" "a.ino" "pass""word = \"d'$F\""
+barrar "String com parênteses" "a.ino" "String pass""word(\"$F\");"
+barrar "arduino_secrets.h" "arduino_secrets.h" "qualquer coisa"
 barrar "chave da AWS" "a.txt" "AKI""AABCDEFGHIJKLMNOP"
 barrar "chave do GitHub" "a.txt" "gh""p_abcdefghijklmnopqrstuvwxyz0123456789"
 barrar "chave de IA" "a.txt" "s""k-abcdefghijklmnopqrstuvwxyz"
@@ -97,6 +118,23 @@ git switch -q -
 salvar "b.txt" "limpo"
 git merge -q --no-edit outra || exit 1
 conferir bloqueia "senha que veio de um merge"
+
+novo_projeto
+printf "sen""ha = \"$F\"\n" | iconv -f UTF-8 -t UTF-16LE > a.txt || exit 1
+git add a.txt && git commit -q -m "utf16" || exit 1
+conferir bloqueia "arquivo em UTF-16"
+
+novo_projeto
+git tag -a v1 -m "sen""ha: $F"
+conferir bloqueia "senha na mensagem da tag" refs/tags/v1
+
+# A trava já dependeu de uma pasta que só existia em algumas branches.
+novo_projeto
+mkdir .githooks && cp "$raiz/.githooks/"* .githooks/ && git add -A && git commit -q -m "com a trava" || exit 1
+git switch -q -c antiga HEAD~1
+test ! -e .githooks || exit 1
+salvar "a.ino" "sen""ha = \"$F\""
+conferir bloqueia "branch que não tem a pasta da trava"
 
 novo_projeto
 export TMPDIR="$dir/nao-existe"

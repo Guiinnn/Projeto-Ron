@@ -12,3 +12,16 @@
 - **Solução:** exigir `=`, `:` ou `#define`.
 - **Proteção:** teste "texto com a palavra chaveiro entre aspas", em `testes/testar-trava-senhas.sh`.
 - **Situação:** resolvido.
+
+## 2 - Trava de senhas deixava passar casos comuns
+- **Data e tarefa:** 2026-12-31, tarefa 002
+- **Tipo:** reprovação do QA (1ª)
+- **O que houve:** a trava não rodava em branches sem a pasta `.githooks`, como a `main`. Também não via senha sem aspas com nome em minúsculas, `wifiMulti.addAP` nem variável com `PROGMEM`.
+- **Mensagem exata:** nenhuma. O envio era aceito em silêncio.
+- **Feito antes:** correção do erro 1.
+- **Como repetir:** criar uma branch a partir de um commit anterior à trava, gravar uma senha falsa e enviar para um repositório local.
+- **Quem percebeu:** QA.
+- **Causa:** o Git procurava a trava nos arquivos da branch aberta, e as regras cobriam poucas formas de escrever senha.
+- **Solução:** instalar uma cópia em `.git/hooks`, que vale para todas as branches, e ampliar as regras.
+- **Proteção:** testes "branch que não tem a pasta da trava", "minúsculas sem aspas", "configuração YAML", "comentário no código", "espaços em volta do igual", "wifiMulti.addAP", "vetor com PROGMEM" e "String com PROGMEM", em `testes/testar-trava-senhas.sh`.
+- **Situação:** corrigido, à espera da nova conferência do QA.
