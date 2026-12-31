@@ -1,5 +1,8 @@
 // Confere se os desenhos cabem na tela e estão limpos. A beleza quem julga é o usuário.
+const fs = require('fs');
 const { L, A, desenhar, nomes } = require('../design/desenhos.js');
+const comBoca = require('../design/desenhos-com-boca.js');
+const montar = require('../design/montar.js');
 const { quadro, duracao, QUADROS_POR_SEGUNDO } = require('../design/animacao.js');
 const { createHash } = require('crypto');
 let falhas = 0;
@@ -13,11 +16,20 @@ const APROVADOS = {
   curioso: 'fa759cbb1a98',
   triste: 'ea7c7699deed'
 };
+const COM_BOCA = {
+  normal: '26cdcde44b82',
+  piscar: 'fb7f2fc5f499',
+  feliz: '06a162649bea',
+  bravo: '11d87a3413c7',
+  curioso: '0cf42bcbb474',
+  triste: 'c78ace02a16c',
+};
+const VERSOES = [['sem boca', desenhar, APROVADOS], ['com boca', comBoca.desenhar, COM_BOCA]];
 const conferir = (ok, texto) => { console.log(`${ok ? 'ok    ' : 'FALHOU'} - ${texto}`); if (!ok) falhas++; };
 
 conferir(nomes.join() === 'normal,piscar,feliz,bravo,curioso,triste', 'as seis expressões existem');
-for (const nome of nomes) {
-  const p = desenhar(nome);
+for (const [versao, desenhar, digitais] of VERSOES) for (const rosto of nomes) {
+  const nome = `${rosto} ${versao}`, p = desenhar(rosto);
   const v = (x, y) => (x >= 0 && x < L && y >= 0 && y < A ? p[y * L + x] : 0);
   let borda = 0, soltos = 0, assimetria = 0;
   for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) {
@@ -30,16 +42,17 @@ for (const nome of nomes) {
     if (y < 46 && x < 116 && !v(L - 1 - x, y)) assimetria++;
   }
   conferir(p.length === L * A && p.some(Boolean), `${nome}: 128x64 e não está vazio`);
-  conferir(createHash('sha1').update(p).digest('hex').startsWith(APROVADOS[nome]), `${nome}: igual ao desenho aprovado`);
+  conferir(createHash('sha1').update(p).digest('hex').startsWith(digitais[rosto]), `${nome}: igual ao desenho mostrado ao usuário`);
   conferir(borda === 0, `${nome}: nada encosta na borda (${borda})`);
   conferir(soltos === 0, `${nome}: sem pontos soltos (${soltos})`);
-  if (nome !== 'curioso') conferir(assimetria === 0, `${nome}: simétrico (${assimetria})`);
+  if (rosto !== 'curioso') conferir(assimetria === 0, `${nome}: simétrico (${assimetria})`);
 }
-for (const nome of [...nomes, 'sequencia']) {
-  const total = Math.round(duracao(nome) * QUADROS_POR_SEGUNDO);
-  let vazios = 0, maiorSalto = 0, mudou = false, anterior = quadro(nome, (total - 1) / QUADROS_POR_SEGUNDO);
+for (const [versao, desenhar] of VERSOES) for (const rosto of [...nomes, 'sequencia']) {
+  const nome = `${rosto} ${versao}`, quadroDe = (s) => quadro(rosto, s, desenhar);
+  const total = Math.round(duracao(rosto) * QUADROS_POR_SEGUNDO);
+  let vazios = 0, maiorSalto = 0, mudou = false, anterior = quadroDe((total - 1) / QUADROS_POR_SEGUNDO);
   for (let i = 0; i < total; i++) {
-    const p = quadro(nome, i / QUADROS_POR_SEGUNDO);
+    const p = quadroDe(i / QUADROS_POR_SEGUNDO);
     if (p.reduce((a, b) => a + b) < 200) vazios++;
     const salto = p.reduce((soma, v, k) => soma + (v !== anterior[k]), 0);
     if (salto) mudou = true;
@@ -49,5 +62,6 @@ for (const nome of [...nomes, 'sequencia']) {
   }
   conferir(mudou && vazios === 0, `${nome}: ${total} quadros, com movimento e sem tela vazia (maior mudança: ${maiorSalto} pontos)`);
 }
+conferir(fs.readFileSync(`${__dirname}/../design/ron-em-movimento.html`, 'utf8').replace(/\r\n/g, '\n') === montar(), 'ron-em-movimento.html está atualizado');
 console.log(falhas ? `\n${falhas} teste(s) falharam.` : '\nTodos os testes passaram.');
 process.exit(falhas ? 1 : 0);

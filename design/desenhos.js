@@ -136,6 +136,7 @@
     return t.pontos;
   }
 
-  const api = { L, A, desenhar, nomes: Object.keys(expressoes) };
+  const ferramentas = { novaTela, espelhar, curva, mistura, PARADO };
+  const api = { L, A, desenhar, nomes: Object.keys(expressoes), ferramentas };
   if (typeof module !== 'undefined') module.exports = api; else raiz.Ron = api;
 })(this);

@@ -62,15 +62,16 @@
   const duracaoSequencia = SEQUENCIA.reduce((soma, [, d]) => soma + d, 0);
 
   // Devolve os pontos acesos do rosto (ou da 'sequencia') no instante s, em segundos.
-  function quadro(nome, s) {
+  // desenhar permite usar o mesmo movimento em outra versão do rosto.
+  function quadro(nome, s, desenhar = R.desenhar) {
     s = Math.floor(s * QUADROS_POR_SEGUNDO + 1e-6) / QUADROS_POR_SEGUNDO;
-    if (nome !== 'sequencia') return R.desenhar(nome, animacoes[nome].em(s % animacoes[nome].duracao));
+    if (nome !== 'sequencia') return desenhar(nome, animacoes[nome].em(s % animacoes[nome].duracao));
     s %= duracaoSequencia;
     for (const [rosto, duracao] of SEQUENCIA) {
       if (s < duracao) {
         const m = animacoes[rosto].em(s % animacoes[rosto].duracao);
         const troca = Math.max(1 - s / TROCA, 1 - (duracao - s) / TROCA, 0);
-        return R.desenhar(rosto, { ...m, fecho: Math.max(m.fecho || 0, troca) });
+        return desenhar(rosto, { ...m, fecho: Math.max(m.fecho || 0, troca) });
       }
       s -= duracao;
     }
