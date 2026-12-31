@@ -33,7 +33,7 @@
       dois((l) => {
         olho(t, l, { olhar: [2 + m.olharX * l, 1 + m.olharY], fecho: m.fecho });
         const p = (a, b) => [mistura(a[0], b[0], m.fecho), mistura(a[1], b[1], m.fecho)];
-        sobrancelha(t, l, -m.sobe, p([20, 14], [20, 18]), p([32, 9], [32, 14]), p([46, 12], [46, 17]));
+        sobrancelha(t, l, -m.sobe, p([20, 14], [20, 14]), p([32, 9], [32, 11]), p([46, 12], [46, 12.8]));
       });
       boca(t, Math.round(m.olharX * 0.6), 54, 57);
     },
@@ -74,7 +74,8 @@
     triste(t, m) {
       dois((l) => {
         olho(t, l, { cy: 36, ry: 14.7, palpebra: [32, 20], olhar: [2 + m.olharX * l, 2], tremor: m.tremor, fecho: m.fecho });
-        sobrancelha(t, l, m.fecho * 3 - m.sobe, [19, 23], [33, 17], [46, 9]);
+        // Limite de descida: a sobrancelha não pode passar da faixa amarela para a azul.
+        sobrancelha(t, l, Math.min(1, m.fecho * 3 - m.sobe), [19, 13], [33, 9], [47, 3.8]);
       });
       boca(t, Math.round(m.tremor), 58, 54);
       if (m.lagrima <= 0) return;

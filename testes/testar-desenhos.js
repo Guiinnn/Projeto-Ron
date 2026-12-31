@@ -7,22 +7,23 @@ const { quadro, duracao, QUADROS_POR_SEGUNDO } = require('../design/animacao.js'
 const { createHash } = require('crypto');
 let falhas = 0;
 
-// Impressão digital dos desenhos que o usuário aprovou: a animação não pode mudá-los.
+// Impressão digital dos desenhos mostrados ao usuário: a animação não pode mudá-los.
+// Refeita na tarefa 005, que ajustou as sobrancelhas à faixa amarela.
 const APROVADOS = {
   normal: 'fca31064bdae',
-  piscar: '24feb4833a06',
-  feliz: '965b428bd2a4',
-  bravo: 'a8e8dea23c8e',
+  piscar: 'e870545edc90',
+  feliz: '626cc00473b4',
+  bravo: '27a7f57fca4f',
   curioso: 'fa759cbb1a98',
-  triste: 'ea7c7699deed'
+  triste: '0a3fb3cd4c38'
 };
 const COM_BOCA = {
   normal: '26cdcde44b82',
-  piscar: 'fb7f2fc5f499',
+  piscar: '2fe1335017aa',
   feliz: '06a162649bea',
   bravo: '11d87a3413c7',
   curioso: '45cc8f3b999a', // corrigido a pedido do usuário (erro 4)
-  triste: 'c78ace02a16c',
+  triste: 'f2790a3956ba',
 };
 const VERSOES = [['sem boca', desenhar, APROVADOS], ['com boca', comBoca.desenhar, COM_BOCA]];
 const conferir = (ok, texto) => { console.log(`${ok ? 'ok    ' : 'FALHOU'} - ${texto}`); if (!ok) falhas++; };
@@ -47,10 +48,18 @@ for (const [versao, desenhar, digitais] of VERSOES) for (const rosto of nomes) {
   conferir(soltos === 0, `${nome}: sem pontos soltos (${soltos})`);
   if (rosto !== 'curioso') conferir(assimetria === 0, `${nome}: simétrico (${assimetria})`);
 }
+// A faixa amarela da tela acaba na linha 15. Diz se algum traço contínuo passa dela para a parte azul.
+function cruzaDivisa(p) {
+  for (let x = 0; x < L; x++) {
+    if (!p[15 * L + x]) continue;
+    for (const i of [-1, 0, 1]) if (x + i >= 0 && x + i < L && p[16 * L + x + i]) return true;
+  }
+  return false;
+}
 for (const [versao, desenhar] of VERSOES) for (const rosto of [...nomes, 'sequencia']) {
   const nome = `${rosto} ${versao}`, quadroDe = (s) => quadro(rosto, s, desenhar);
   const total = Math.round(duracao(rosto) * QUADROS_POR_SEGUNDO);
-  let vazios = 0, naBorda = 0, maiorSalto = 0, mudou = false, anterior = quadroDe((total - 1) / QUADROS_POR_SEGUNDO);
+  let vazios = 0, duasCores = 0, naBorda = 0, maiorSalto = 0, mudou = false, anterior = quadroDe((total - 1) / QUADROS_POR_SEGUNDO);
   for (let i = 0; i < total; i++) {
     const p = quadroDe(i / QUADROS_POR_SEGUNDO);
     if (p.reduce((a, b) => a + b) < 200) vazios++;
@@ -61,12 +70,14 @@ for (const [versao, desenhar] of VERSOES) for (const rosto of [...nomes, 'sequen
       if (v && (x === 0 || x === L - 1 || y === 0 || (y === A - 1 && x >= 30))) borda++;
     });
     naBorda = Math.max(naBorda, borda);
+    if (cruzaDivisa(p)) duasCores++;
     const salto = p.reduce((soma, v, k) => soma + (v !== anterior[k]), 0);
     if (salto) mudou = true;
     if (i === 0) conferir(salto < 1500, `${nome}: recomeça sem tranco (${salto} pontos)`);
     maiorSalto = Math.max(maiorSalto, salto);
     anterior = p;
   }
+  conferir(duasCores === 0, `${nome}: nenhuma parte em duas cores (${duasCores} quadros)`);
   conferir(naBorda <= 4, `${nome}: nada cortado durante o movimento (${naBorda} na borda)`);
   conferir(mudou && vazios === 0, `${nome}: ${total} quadros, com movimento e sem tela vazia (maior mudança: ${maiorSalto} pontos)`);
 }

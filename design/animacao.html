@@ -51,8 +51,12 @@
 
   function pintar(tela, pontos) {
     const x = tela.getContext('2d'), e = tela.width / Ron.L, vao = e > 2 ? 0.8 : 0;
-    x.fillStyle = '#000'; x.fillRect(0, 0, tela.width, tela.height); x.fillStyle = '#dff6ff';
-    pontos.forEach((v, i) => v && x.fillRect((i % Ron.L) * e, Math.floor(i / Ron.L) * e, e - vao, e - vao));
+    x.fillStyle = '#000'; x.fillRect(0, 0, tela.width, tela.height); 
+    pontos.forEach((v, i) => {
+      const y = Math.floor(i / Ron.L);
+      x.fillStyle = y < 16 ? '#ffd21f' : '#4fc3ff'; // a tela do usuário tem a faixa de cima amarela
+      if (v) x.fillRect((i % Ron.L) * e, y * e, e - vao, e - vao);
+    });
   }
   const botoes = document.querySelectorAll('[data-rosto]');
   function escolher(nome) {

@@ -84,6 +84,9 @@
   const dois = (f) => { f(1); f(-1); };
   const sobrancelha = (t, l, fora, meio, dentro) => curva(t, l, fora, meio, dentro, 1.4, 2.8, 2.8);
 
+  // As linhas 0 a 15 da tela do usuário são amarelas e o resto é azul. Cada sobrancelha fica inteira
+  // de um lado só, até quando desce na piscada; por isso ela tem um limite de descida.
+
   // Símbolos de quadrinhos: ajudam a ler a emoção sem a boca.
   function simbolo(t, x0, y0, linhas) {
     linhas.forEach((linha, y) => [...linha].forEach((c, x) => { if (c === '#') t.por(x0 + x, y0 + y, 1); }));
@@ -101,7 +104,7 @@
       dois((l) => {
         olho(t, l, { olhar: [1 + m.olharX * l, m.olharY], iris: [14.3, 15.6], brilho: 5.6, brilhoEm: [-4, -4.5], fecho: m.fecho });
         const p = (aberto, fechado) => [mistura(aberto[0], fechado[0], m.fecho), mistura(aberto[1], fechado[1], m.fecho) - m.sobe];
-        sobrancelha(t, l, p([17, 13], [18, 21]), p([29, 6.5], [30, 15]), p([45, 9], [45, 17]));
+        sobrancelha(t, l, p([17, 13], [18, 13.6]), p([29, 6.5], [30, 9.5]), p([45, 9], [45, 12]));
       });
     },
     piscar(t, m) {
@@ -116,7 +119,7 @@
           return y <= 45 && ((e - 34) / 19.7) ** 2 + ((y - 43) / 19.7) ** 2 <= 1 && ((e - 34) / 15) ** 2 + ((y - 47) / 16.7) ** 2 > 1;
         }, 1);
         const s = m.sobe;
-        sobrancelha(t, l, [17, 12 - s], [29, 4.5 - s], [45, 7 - s]);
+        sobrancelha(t, l, [17, 11.4 - s], [29, 4.5 - s], [45, 7 - s]);
         if (m.simbolo) for (const x of [14, 21, 28]) curva(t, l, [x, 59], [x + 2, 55.5], [x + 4, 52], 1.4);
       });
     },
@@ -124,7 +127,7 @@
       dois((l) => {
         olho(t, l, { cy: 41, ry: 18.7, palpebra: [26 + m.aperto, 42 + m.aperto], bochecha: 57 - m.aperto, olhar: [5 + m.olharX * l, 5], iris: [10, 11], brilho: 3.6, fecho: m.fecho });
         const d = m.aperto + m.fecho * 3;
-        curva(t, l, [11, 16 + d], [31, 23 + d], [53, 35 + d], 1.8, 3.4, 3.4);
+        curva(t, l, [11, 18 + d], [31, 24 + d], [53, 35 + d], 1.8, 3.4, 3.4);
       });
       if (m.simbolo) simbolo(t, 116, 1, VEIA);
     },
@@ -133,15 +136,15 @@
       olho(t, 1, { cy: 42, ry: 17.7, palpebra: [36, 34], bochecha: 56, olhar: [5 + x, y], iris: [12, 13], brilho: 3.6, brilhoEm: [-4, 0], fecho: m.fecho });
       sobrancelha(t, 1, [15, 28 + d], [31, 24 + d], [50, 28 + d]);
       olho(t, -1, { cy: 41, rx: 20.7, ry: 20.7, olhar: [-4 - x, -3 + y], iris: [12.5, 13.5], fecho: m.fecho });
-      const s = m.sobe - d;
+      const s = Math.max(-2, m.sobe - d);
       sobrancelha(t, -1, [18, 12 - s], [30, 4.5 - s], [46, 10 - s]);
       if (m.simbolo) simbolo(t, 118, 3 + m.simboloY, DUVIDA);
     },
     triste(t, m) {
       dois((l) => {
         olho(t, l, { cy: 42, ry: 18.7, palpebra: [39, 21], olhar: [3 + m.olharX * l, 2 + m.olharY], iris: [13.8, 14.6], brilho: 5.6, brilhoEm: [-4 + m.tremor, -5], fecho: m.fecho });
-        const s = m.sobe - m.fecho * 3;
-        sobrancelha(t, l, [14, 28 - s], [30, 18 - s], [47, 6 - s]);
+        const s = Math.max(-1, m.sobe - m.fecho * 3);
+        sobrancelha(t, l, [15, 12.8 - s], [31, 9 - s], [47, 4 - s]);
       });
       if (m.lagrima <= 0) return;
       // Lágrima só de um lado, com contorno apagado para se separar do olho. Cresce e depois cai.
@@ -204,7 +207,7 @@
       dois((l) => {
         olho(t, l, { olhar: [2 + m.olharX * l, 1 + m.olharY], fecho: m.fecho });
         const p = (a, b) => [mistura(a[0], b[0], m.fecho), mistura(a[1], b[1], m.fecho)];
-        sobrancelha(t, l, -m.sobe, p([20, 14], [20, 18]), p([32, 9], [32, 14]), p([46, 12], [46, 17]));
+        sobrancelha(t, l, -m.sobe, p([20, 14], [20, 14]), p([32, 9], [32, 11]), p([46, 12], [46, 12.8]));
       });
       boca(t, Math.round(m.olharX * 0.6), 54, 57);
     },
@@ -245,7 +248,8 @@
     triste(t, m) {
       dois((l) => {
         olho(t, l, { cy: 36, ry: 14.7, palpebra: [32, 20], olhar: [2 + m.olharX * l, 2], tremor: m.tremor, fecho: m.fecho });
-        sobrancelha(t, l, m.fecho * 3 - m.sobe, [19, 23], [33, 17], [46, 9]);
+        // Limite de descida: a sobrancelha não pode passar da faixa amarela para a azul.
+        sobrancelha(t, l, Math.min(1, m.fecho * 3 - m.sobe), [19, 13], [33, 9], [47, 3.8]);
       });
       boca(t, Math.round(m.tremor), 58, 54);
       if (m.lagrima <= 0) return;
@@ -378,8 +382,12 @@
 
   function pintar(tela, pontos) {
     const x = tela.getContext('2d'), e = tela.width / Ron.L, vao = e > 2 ? 0.8 : 0;
-    x.fillStyle = '#000'; x.fillRect(0, 0, tela.width, tela.height); x.fillStyle = '#dff6ff';
-    pontos.forEach((v, i) => v && x.fillRect((i % Ron.L) * e, Math.floor(i / Ron.L) * e, e - vao, e - vao));
+    x.fillStyle = '#000'; x.fillRect(0, 0, tela.width, tela.height); 
+    pontos.forEach((v, i) => {
+      const y = Math.floor(i / Ron.L);
+      x.fillStyle = y < 16 ? '#ffd21f' : '#4fc3ff'; // a tela do usuário tem a faixa de cima amarela
+      if (v) x.fillRect((i % Ron.L) * e, y * e, e - vao, e - vao);
+    });
   }
   const botoes = document.querySelectorAll('[data-rosto]');
   function escolher(nome) {
