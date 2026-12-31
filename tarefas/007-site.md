@@ -45,13 +45,14 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - Tarefa delicada, por ter senha e rede: o QA faz também uma revisão de segurança.
 - A RAM livre com o Wi-Fi ligado é medida na placa e registrada.
 
-## Ainda a combinar com o usuário
-- Como a senha do Ron e a do Wi-Fi próprio são criadas e trocadas, e o que fazer se ele esquecer.
-- Como ele descobre o endereço da página: nome fixo ou endereço mostrado na tela.
-- Detalhes do visual do site.
+## Combinado com o usuário em 2026-12-31
+- Senhas: o Ron inventa a do Wi-Fi próprio e a mostra na telinha. O usuário cria a do site no primeiro acesso e pode trocá-la. Se esquecer, segura um botão da placa por 10 segundos para criar outra, sem perder as redes guardadas. Falta confirmar que a placa tem esse botão.
+- Endereço: `ron.local` e, ao entrar numa rede, o endereço em números na telinha por alguns segundos.
+- Rosto dormindo aprovado nos 2 temas, como em `design/dormindo.js`.
 
 ## Parecer do QA
 Pendente.
 
 ## Decisão do usuário
-Pendente.
+- 2026-12-31: visual do site aprovado na prévia do computador (commit 87de204). Falta ver no iPhone 11.
+- Aceite da tarefa: pendente.
