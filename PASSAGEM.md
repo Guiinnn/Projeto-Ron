@@ -3,11 +3,12 @@
 Atualizado em 2026-12-31.
 
 ## Onde parou
-- README da V.0.1 pronto na branch `docs/readme`, só neste computador, aprovado pelo QA.
-- As três sugestões do QA foram aplicadas e reconferidas. Falta o usuário aceitar (ver `tarefas/001-readme.md`).
+- Tudo está na branch `docs/readme`, só neste computador.
+- Tarefa 001 (README da V.0.1): aprovada pelo QA e aceita pelo usuário.
+- Tarefa 002 (trava contra senhas): aprovada pelo QA na terceira conferência e ativa neste computador. Falta o aceite do usuário.
 
 ## O que falta
-- Antes do primeiro envio ao GitHub: criar a verificação automática contra senhas e chaves e provar que ela bloqueia uma senha falsa.
+- Autorização do usuário para enviar a branch e abrir o pull request. O merge é dele.
 - Conferir na placa os pinos 21 (SDA) e 22 (SCL).
 
 ## Observado, sem tarefa aberta

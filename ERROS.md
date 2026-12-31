@@ -24,7 +24,7 @@
 - **Causa:** o Git procurava a trava nos arquivos da branch aberta, e as regras cobriam poucas formas de escrever senha.
 - **Solução:** instalar uma cópia em `.git/hooks`, que vale para todas as branches, e ampliar as regras.
 - **Proteção:** testes "branch que não tem a pasta da trava", "minúsculas sem aspas", "configuração YAML", "comentário no código", "espaços em volta do igual", "wifiMulti.addAP", "vetor com PROGMEM" e "String com PROGMEM", em `testes/testar-trava-senhas.sh`.
-- **Situação:** corrigido, à espera da nova conferência do QA.
+- **Situação:** resolvido, confirmado pelo QA no commit 0a98025.
 
 ## 3 - Correção da trava deixou de barrar nomes como passphrase
 - **Data e tarefa:** 2026-12-31, tarefa 002
@@ -37,4 +37,4 @@
 - **Causa:** para evitar alarme falso com "passo", a regra recusava qualquer letra minúscula depois de "pass" ou "token".
 - **Solução:** aceitar nomes amplos e excluir só as palavras comuns conhecidas.
 - **Proteção:** testes "nomes de senha" (18 formas), "jeitos de escrever" (13 formas) e "outros modelos e palavras parecidas", em `testes/testar-trava-senhas.sh`.
-- **Situação:** corrigido, à espera da nova conferência do QA.
+- **Situação:** resolvido, confirmado pelo QA no commit 0a98025.
