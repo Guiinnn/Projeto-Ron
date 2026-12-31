@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Ron em movimento</title>
+<style>
+  body { margin: 0 auto; padding: 20px; max-width: 800px; background: #20242c; color: #fff; font: 16px system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p { margin: 0 0 14px; color: #b9c0cc; }
+  canvas { display: block; background: #000; width: 100%; }
+  .controles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+  button { font: inherit; color: #fff; background: #343b48; border: 2px solid transparent; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+  button[aria-pressed=true] { border-color: #7fd4ff; }
+  button:focus-visible { outline: 3px solid #fff; }
+  .rostos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .rostos button { padding: 6px; } .rostos span { display: block; padding-top: 6px; text-transform: capitalize; }
+  #real { width: 82px; }
+</style>
+<h1>Ron em movimento</h1>
+<p>Simulação da tela de 128x64 pontos. Clique num rosto para ver só ele.</p>
+<canvas id="grande" width="768" height="384"></canvas>
+<div class="controles">
+  <button data-rosto="sequencia">Sequência completa</button>
+  <button id="pausa" aria-pressed="false">Pausar</button>
+  <button id="lento" aria-pressed="false">Câmera lenta</button>
+  <span>Tamanho aproximado real:</span><canvas id="real" width="128" height="64"></canvas>
+</div>
+<div class="rostos" id="rostos"></div>
+<script src="desenhos.js"></script>
+<script src="animacao.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let escolhido = 'sequencia', tempo = 0, geral = 0, antes = performance.now(), ultimo = -1;
+
+  function pintar(tela, pontos) {
+    const x = tela.getContext('2d'), e = tela.width / Ron.L, vao = e > 2 ? 0.8 : 0;
+    x.fillStyle = '#000'; x.fillRect(0, 0, tela.width, tela.height); x.fillStyle = '#dff6ff';
+    pontos.forEach((v, i) => v && x.fillRect((i % Ron.L) * e, Math.floor(i / Ron.L) * e, e - vao, e - vao));
+  }
+  const cartoes = Ron.nomes.map((nome) => {
+    const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span');
+    c.width = 256; c.height = 128; s.textContent = nome; b.dataset.rosto = nome; b.append(c, s); $('rostos').append(b);
+    return [nome, c];
+  });
+  function escolher(nome) {
+    escolhido = nome; tempo = 0; ultimo = -1;
+    document.querySelectorAll('[data-rosto]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.rosto === nome));
+  }
+  document.querySelectorAll('[data-rosto]').forEach((b) => { b.onclick = () => escolher(b.dataset.rosto); });
+  const alternar = (b) => { b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+  const ligado = (b) => b.getAttribute('aria-pressed') === 'true';
+  alternar($('pausa')); alternar($('lento'));
+
+  function passo(agora) {
+    const d = Math.min(0.1, (agora - antes) / 1000) * (ligado($('pausa')) ? 0 : ligado($('lento')) ? 0.25 : 1);
+    antes = agora; tempo += d; geral += d;
+    const n = Math.floor(geral * RonAnimado.QUADROS_POR_SEGUNDO);
+    if (n !== ultimo) {
+      ultimo = n;
+      const p = RonAnimado.quadro(escolhido, tempo);
+      pintar($('grande'), p); pintar($('real'), p);
+      cartoes.forEach(([nome, c]) => pintar(c, RonAnimado.quadro(nome, geral)));
+    }
+    requestAnimationFrame(passo);
+  }
+  escolher('sequencia');
+  requestAnimationFrame(passo);
+</script>
+</html>
