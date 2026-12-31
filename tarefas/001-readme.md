@@ -39,4 +39,4 @@ Segunda conferência: APROVADO em 2026-12-31 (commit 3b916ee), depois de aplicad
 Não conferido: compilação, gravação na placa, pinos na montagem real e aparência no GitHub.
 
 ## Decisão do usuário
-Pendente.
+ACEITO em 2026-12-31.
