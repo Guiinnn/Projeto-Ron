@@ -17,8 +17,7 @@ Para compilar, no PowerShell:
 
 ## O que falta
 - Tarefa 003: aceita pelo usuário; falta ele autorizar o envio da branch `design/olhos`.
-- Tarefa 004: olhos na placa aprovados pelo QA no computador, na branch `feat/olhos-na-placa`; falta o teste do usuário na placa.
-- Conferir na placa os pinos 21 (SDA) e 22 (SCL).
+- Tarefa 004: olhos gravados na placa, a 25 quadros por segundo; falta o usuário avaliar a imagem e aceitar. Branch `feat/olhos-na-placa`, só neste computador.
 
 ## Observado, sem tarefa aberta
 - `expRaiva.ino` não avisa se a tela falhar ao iniciar.

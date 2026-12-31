@@ -33,5 +33,13 @@ Sugestões, a tratar depois do teste na placa:
 - nem toda placa tem LED no pino 2;
 - depois de reconectar a tela, o programa passa para o outro tema em vez de recomeçar o atual.
 
+## Teste na placa
+Gravado em 2026-12-31 num ESP32-D0WD-V3 de 4 MB, porta COM3, com autorização do usuário. Mensagens da placa:
+- "Tela pronta.", ou seja, a tela respondeu em `0x3C` nos pinos 21 e 22;
+- temas sem boca e com boca carregados, sem erro;
+- 25.0 quadros por segundo nos dois temas.
+
+Falta o usuário dizer como a imagem aparece na tela.
+
 ## Decisão do usuário
 Pendente.
