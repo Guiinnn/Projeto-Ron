@@ -25,7 +25,13 @@ Ver na tela do Ron os olhos animados que aprovou na simulação. Pediu que o `pr
 - Na placa, conferido pelo usuário: os rostos aparecem, na posição certa, e o ritmo fica perto de 25 quadros por segundo.
 
 ## Parecer do QA
-Pendente.
+APROVADO no computador em 2026-12-31 (commit a975019). Falta o teste do usuário na placa.
+
+Sugestões, a tratar depois do teste na placa:
+- o teste não percebe defeito dentro do `olhosRon.ino`, só nos dados;
+- uma queda muito rápida da energia da tela pode deixá-la apagada sem aviso; reenviar a configuração no começo de cada tema resolveria;
+- nem toda placa tem LED no pino 2;
+- depois de reconectar a tela, o programa passa para o outro tema em vez de recomeçar o atual.
 
 ## Decisão do usuário
 Pendente.

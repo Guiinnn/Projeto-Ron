@@ -17,7 +17,7 @@ Para compilar, no PowerShell:
 
 ## O que falta
 - Tarefa 003: aceita pelo usuário; falta ele autorizar o envio da branch `design/olhos`.
-- Tarefa 004: olhos na placa programados e compilando na branch `feat/olhos-na-placa`; faltam o QA e o teste do usuário na placa.
+- Tarefa 004: olhos na placa aprovados pelo QA no computador, na branch `feat/olhos-na-placa`; falta o teste do usuário na placa.
 - Conferir na placa os pinos 21 (SDA) e 22 (SCL).
 
 ## Observado, sem tarefa aberta
