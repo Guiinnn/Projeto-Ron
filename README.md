@@ -1,6 +1,6 @@
 # Ron
 
-**Versão atual: V.0.1**
+**Versão atual: V.0.1 (em desenvolvimento)**
 
 Ron é um robozinho amigo, com olhos animados que mostram emoções. A ideia é que ele converse, tire dúvidas e faça pesquisas usando IA e, no futuro, ande sozinho sobre rodinhas. Esta primeira versão será um chaveiro.
 

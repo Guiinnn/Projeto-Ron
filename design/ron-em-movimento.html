@@ -234,7 +234,7 @@
     },
     curioso(t, m) {
       const x = m.olharX, y = m.olharY, d = m.fecho * 3;
-      olho(t, 1, { cy: 39, ry: 13.7, palpebra: [33, 33], olhar: [3 + x, 1], fecho: m.fecho });
+      olho(t, 1, { cy: 39, ry: 13.7, palpebra: [33, 33], olhar: [3 + x, 1], iris: [10, 11], fecho: m.fecho });
       sobrancelha(t, 1, d, [19, 25], [32, 23], [48, 26]);
       olho(t, -1, { cy: 36, rx: 17.7, ry: 16.7, olhar: [-1 - x, y], iris: [10.7, 11.7], fecho: m.fecho });
       sobrancelha(t, -1, d - m.sobe, [20, 11], [32, 4], [46, 8]);

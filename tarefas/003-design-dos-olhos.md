@@ -24,7 +24,7 @@ Planejar e ver o visual dos olhos e das expressões antes de programar, num esti
 
 ## Em aberto
 - Cílios: a proposta aprovada está sem.
-- Cor da tela do usuário.
+- Movimento: falta o usuário dizer que aceita.
 
 ## Parecer do QA
 APROVADO em 2026-12-31 (commit b015361). Os 12 desenhos são idênticos às propostas mostradas, e as páginas funcionam sem erro.
@@ -33,9 +33,9 @@ Sugestões atendidas depois do parecer, ainda não conferidas pelo QA:
 - teste que acusa rosto cortado durante o movimento;
 - README com a pasta `design/` e a conversa por texto na ordem do plano.
 
-Sugestões deixadas para o usuário decidir:
-- curioso com boca: falha de 1 ponto no contorno de baixo do olho esquerdo, já presente na proposta 1;
-- README diz "Versão atual: V.0.1", mas pelo plano a V.0.1 só fica pronta com as 6 expressões na placa.
+Sugestões que o usuário mandou aplicar em 2026-12-31, também a conferir pelo QA:
+- curioso com boca: falha de 1 ponto no contorno de baixo do olho esquerdo, já presente na proposta 1 (erro 4 do `ERROS.md`);
+- README diz "Versão atual: V.0.1", mas pelo plano a V.0.1 só fica pronta com as 6 expressões na placa. Passou a dizer "em desenvolvimento".
 
 Não conferido: tela real e ritmo de 25 quadros por segundo na placa.
 

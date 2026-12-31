@@ -10,6 +10,7 @@ Um robozinho amigo, com olhos animados, que vai conversar usando IA. Começa com
 ### V.0.1 - Olhos
 - 6 expressões animadas na tela, com os 2 temas gravados na placa.
 - Cada tema é um pacote separado, com as mesmas expressões e os mesmos movimentos.
+- A tela do usuário tem pontos azuis, sem faixa de outra cor.
 - Sem Wi-Fi: confirma que o design funciona na tela real.
 
 ### V.0.2 - Site
@@ -34,4 +35,3 @@ Um robozinho amigo, com olhos animados, que vai conversar usando IA. Começa com
 ## Em aberto
 - Qual IA usar, a decidir na V.0.3. O usuário quer uma gratuita: ver `pesquisas/2026-12-31-ia-gratuita.md`.
 - Quando entram a bateria e o formato de chaveiro.
-- Cor da tela.

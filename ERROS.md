@@ -38,3 +38,16 @@
 - **Solução:** aceitar nomes amplos e excluir só as palavras comuns conhecidas.
 - **Proteção:** testes "nomes de senha" (18 formas), "jeitos de escrever" (13 formas) e "outros modelos e palavras parecidas", em `testes/testar-trava-senhas.sh`.
 - **Situação:** resolvido, confirmado pelo QA no commit 97e63ae.
+
+## 4 - Buraco no contorno do olho do curioso com boca
+- **Data e tarefa:** 2026-12-31, tarefa 003
+- **Tipo:** bug de desenho
+- **O que houve:** faltava 1 ponto no contorno de baixo do olho esquerdo, parado e em 59 quadros da animação.
+- **Mensagem exata:** nenhuma.
+- **Feito antes:** desenho da proposta 1.
+- **Como repetir:** em `design/desenhos-com-boca.js`, tirar `iris: [10, 11]` do curioso e olhar a coluna 42, linha 52.
+- **Quem percebeu:** QA, como sugestão. O usuário pediu a correção.
+- **Causa:** a íris era grande demais para esse olho mais baixo e apagava o contorno.
+- **Solução:** íris um pouco menor nesse olho.
+- **Proteção:** teste "contorno de baixo do olho sem buracos", em `testes/testar-desenhos.js`.
+- **Situação:** corrigido; falta o QA confirmar.

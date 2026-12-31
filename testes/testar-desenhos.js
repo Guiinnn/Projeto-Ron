@@ -21,7 +21,7 @@ const COM_BOCA = {
   piscar: 'fb7f2fc5f499',
   feliz: '06a162649bea',
   bravo: '11d87a3413c7',
-  curioso: '0cf42bcbb474',
+  curioso: '45cc8f3b999a', // corrigido a pedido do usuário (erro 4)
   triste: 'c78ace02a16c',
 };
 const VERSOES = [['sem boca', desenhar, APROVADOS], ['com boca', comBoca.desenhar, COM_BOCA]];
@@ -70,6 +70,19 @@ for (const [versao, desenhar] of VERSOES) for (const rosto of [...nomes, 'sequen
   conferir(naBorda <= 4, `${nome}: nada cortado durante o movimento (${naBorda} na borda)`);
   conferir(mudou && vazios === 0, `${nome}: ${total} quadros, com movimento e sem tela vazia (maior mudança: ${maiorSalto} pontos)`);
 }
+// Erro 4: a íris do curioso com boca abria um buraco no contorno de baixo do olho esquerdo.
+let furados = 0;
+for (let i = 0; i < duracao('curioso') * QUADROS_POR_SEGUNDO; i++) {
+  const s = i / QUADROS_POR_SEGUNDO;
+  if (s > 1.87 && s < 2.25) continue; // piscando, o contorno sobe
+  const p = quadro('curioso', s, comBoca.desenhar);
+  for (let x = 24; x <= 48; x++) {
+    let aceso = false;
+    for (let y = 47; y <= 53; y++) if (p[y * L + x]) aceso = true;
+    if (!aceso) { furados++; break; }
+  }
+}
+conferir(furados === 0, `curioso com boca: contorno de baixo do olho sem buracos (${furados} quadros)`);
 conferir(fs.readFileSync(`${__dirname}/../design/ron-em-movimento.html`, 'utf8').replace(/\r\n/g, '\n') === montar(), 'ron-em-movimento.html está atualizado');
 console.log(falhas ? `\n${falhas} teste(s) falharam.` : '\nTodos os testes passaram.');
 process.exit(falhas ? 1 : 0);
