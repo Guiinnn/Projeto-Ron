@@ -8,7 +8,8 @@ const { pontosDoEstado } = require('../site/rosto.js');
 const modelo = require('../site/modelo3d.js');
 const face = require('../site/face.js');
 const pedidos = require('../site/pedidos.js');
-const { montar, montarPagina } = require('../site/montar.js');
+const naRede = require('../site/ron-na-rede.js');
+const { montar, montarPagina, montarParaPlaca } = require('../site/montar.js');
 let falhas = 0;
 const conferir = (ok, texto) => { console.log(`${ok ? 'ok    ' : 'FALHOU'} - ${texto}`); if (!ok) falhas++; };
 const recusa = async (promessa) => { try { await promessa; return false; } catch { return true; } };
@@ -102,6 +103,21 @@ for (const tema of TEMAS) {
   conferir(aviso.includes('demorou'), 'pedidos: sem resposta, desiste e avisa');
   recebidos = []; await p.consulta(daqui(1, 'voltou'));
   conferir(recebidos.join() === 'voltou' && aviso === '', 'pedidos: depois de desistir, volta a consultar');
+  // Falando com a placa: a chave vai em cada pedido, e 401 abre a tela de entrar.
+  const idas = [], lugar = new Map(), guarda = { getItem: (k) => lugar.get(k) ?? null, setItem: (k, v) => lugar.set(k, v) };
+  let proxima = { ok: true, status: 200, json: async () => ({ chave: 'abc' }) };
+  const r2 = naRede.criar({ guarda, buscar: async (...ida) => { idas.push(ida); if (proxima instanceof Error) throw proxima; return proxima; } });
+  await r2.entrar('segredo & 1');
+  await r2.comando('brilho', 50);
+  conferir(idas[0][0] === '/api/entrar' && String(idas[0][1].body) === 'senha=segredo+%26+1' && idas[1][1].headers['X-Ron-Chave'] === 'abc' && String(idas[1][1].body) === 'nome=brilho&valor=50', 'rede: entra com a senha e usa a chave nos comandos');
+  let pediuEntrada = 0;
+  const p2 = pedidos.criar({ aoReceber: () => {}, aoAvisar: (a) => { aviso = a; }, aoPrecisarEntrar: () => pediuEntrada++ });
+  aviso = ''; proxima = { ok: false, status: 401, json: async () => ({ erro: 'Entre.' }) }; await p2.consulta(r2.estado);
+  conferir(pediuEntrada === 1 && aviso === '', 'rede: sem chave válida, pede a senha');
+  proxima = { ok: false, status: 400, json: async () => ({ erro: 'O Ron não aceitou.' }) }; await p2.comando(() => r2.comando('x'));
+  conferir(aviso === 'O Ron não aceitou.', 'rede: mostra o motivo que o Ron deu');
+  proxima = new Error('failed to fetch'); await p2.consulta(r2.estado);
+  conferir(aviso.startsWith('Sem resposta do Ron.') && aviso.includes('mesma rede'), 'rede: avisa quando o Ron não responde');
   console.error = mostrarErro;
 
   // O corpo 3D: malhas completas, e o visor sem atravessar o capuz (já deixou riscos pretos na lateral).
@@ -144,6 +160,9 @@ for (const tema of TEMAS) {
   }
   conferir(!vazios, `nenhum rosto vazio (${vazios})`);
   conferir(!/(src|href)="?https?:|@import|url\(/.test(montarPagina()), 'a página não busca nada na internet');
+  const bytes = fs.readFileSync(path.join(__dirname, '../expCod/ron/pagina.h'), 'utf8').match(/PAGINA\[\] = \{([^}]*)\}/)[1].split(',').filter((n) => n.trim()).map(Number);
+  conferir(require('zlib').gunzipSync(Buffer.from(bytes)).toString() === montarParaPlaca(), `a página da placa está atualizada (${bytes.length} bytes)`);
+  conferir(!montarParaPlaca().includes('RonSimulado'), 'a página da placa não leva o Ron simulado');
   const previa = path.join(__dirname, '../site/previa.html');
   conferir(fs.readFileSync(previa, 'utf8').replace(/\r\n/g, '\n') === montar(), 'previa.html está atualizada');
 

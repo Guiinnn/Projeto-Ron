@@ -16,7 +16,7 @@ Para compilar, no PowerShell:
 ```
 
 ## O que falta
-- Tarefa 007, na branch `claude/site-ron-ea66a9`, só neste computador: a prévia do site está aprovada e o programa das expressões, em `expCod/ron/`, está gravado na placa, a 25 quadros por segundo. Faltam a confirmação do usuário sobre a telinha, fazer Wi-Fi, senha e página, e testar no iPhone.
+- Tarefa 007, na branch `claude/site-ron-ea66a9`, só neste computador: a prévia do site está aprovada e o programa das expressões, em `expCod/ron/`, está gravado na placa, a 25 quadros por segundo. Faltam a confirmação do usuário sobre a telinha, o QA de segurança e a gravação da versão com Wi-Fi, senha e página, já programada, e o teste no iPhone.
 - Tarefa 006: melhorias dos olhos na branch `fix/melhorias-olhos`, aprovadas pelo QA no computador. Gravadas e testadas na placa com o usuário. Falta o aceite e o envio, com autorização.
 - Tarefa 008: tirar "Shell" da lista de linguagens, na mesma branch, aprovada pelo QA. Falta enviar com autorização; só aparece depois do merge.
 

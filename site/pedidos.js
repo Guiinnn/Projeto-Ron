@@ -2,7 +2,7 @@
 (function (raiz) {
   const LIMITE = 5000, AVISO_FICA = 6000; // milissegundos
 
-  function criar({ aoReceber, aoAvisar, limite = LIMITE, avisoFica = AVISO_FICA, relogio = () => performance.now() }) {
+  function criar({ aoReceber, aoAvisar, aoPrecisarEntrar = () => {}, limite = LIMITE, avisoFica = AVISO_FICA, relogio = () => performance.now() }) {
     let ultimo = 0, emAndamento = 0, falha = '', falhaAte = 0;
 
     function comLimite(promessa) {
@@ -20,8 +20,9 @@
         aoReceber(estado);
         aoAvisar(relogio() < falhaAte ? falha : '');
       } catch (erro) {
+        if (erro.precisaEntrar) { aoPrecisarEntrar(); return; }
         console.error(erro);
-        const texto = `${erro.message} Confira se o celular está na mesma rede que ele.`;
+        const texto = erro.respondeu ? erro.message : `${erro.message} Confira se o celular está na mesma rede que ele.`;
         // A falha de um comando aparece sempre, e fica na tela mesmo que o pedido seguinte dê certo.
         if (ehComando) { falha = texto; falhaAte = relogio() + avisoFica; }
         if (ehComando || numero === ultimo) aoAvisar(texto);

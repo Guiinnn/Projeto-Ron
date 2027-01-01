@@ -13,6 +13,7 @@ const uint32_t VELOCIDADE_I2C = 400000;
 class Tela {
  public:
   void iniciar() {
+    destravar();
     if (!Wire.begin(PINO_SDA, PINO_SCL)) Serial.println("ERRO: a comunicação com a tela (I2C) não iniciou.");
     conectar();
   }
@@ -49,6 +50,22 @@ class Tela {
       return;
     }
     display_.display();
+  }
+
+  // Um título na faixa amarela e até 4 linhas de 21 letras na parte azul.
+  void escrever(const char *titulo, const char *linhas) {
+    display_.clearDisplay();
+    display_.setTextColor(SSD1306_WHITE);
+    display_.setTextWrap(false);
+    display_.setCursor(0, 4);
+    display_.print(titulo);
+    int y = 18;
+    display_.setCursor(0, y);
+    for (; *linhas; linhas++) {
+      if (*linhas == '\n') display_.setCursor(0, y += 12);
+      else display_.write(*linhas);
+    }
+    mostrar();
   }
 
   void ajustar(uint8_t brilho, bool acesa) {
@@ -92,6 +109,28 @@ class Tela {
   bool iniciada_ = false, pronta_ = false, tentou_ = false, acesa_ = true;
   uint8_t brilho_ = 80;
   uint32_t ultimaTentativa_ = 0;
+
+  // Se a placa reiniciou no meio de um envio, a tela segura o fio de dados esperando o resto.
+  // Alguns pulsos no relógio a fazem terminar e soltar; sem isso ela demorava 2 segundos para voltar.
+  void destravar() {
+    pinMode(PINO_SDA, INPUT_PULLUP);
+    pinMode(PINO_SCL, OUTPUT_OPEN_DRAIN);
+    for (int i = 0; i < 9; i++) {
+      digitalWrite(PINO_SCL, LOW);
+      delayMicroseconds(5);
+      digitalWrite(PINO_SCL, HIGH);
+      delayMicroseconds(5);
+    }
+    // Sinal de fim: o fio de dados sobe com o relógio já em cima.
+    digitalWrite(PINO_SCL, LOW);
+    pinMode(PINO_SDA, OUTPUT_OPEN_DRAIN);
+    digitalWrite(PINO_SDA, LOW);
+    delayMicroseconds(5);
+    digitalWrite(PINO_SCL, HIGH);
+    delayMicroseconds(5);
+    digitalWrite(PINO_SDA, HIGH);
+    delayMicroseconds(5);
+  }
 
   bool responde() {
     Wire.beginTransmission(ENDERECO_TELA);

@@ -8,6 +8,8 @@
   // relogio devolve segundos; o teste usa um relógio próprio para não esperar.
   function criar(relogio = () => performance.now() / 1000) {
     const guardado = { tema: 'sem-boca', brilho: 80, minutosAcordado: 5, minutosCochilo: 1 };
+    const guardadas = ['Casa (exemplo)', 'iPhone (exemplo)'];
+    const redes = () => ({ dentro: guardadas[0] || null, endereco: guardadas.length ? '192.168.0.20' : null, guardadas: [...guardadas] });
     let adiantado = 0, semResposta = false;
     let modo, expressao, inicio, fim, ultimoComando;
     const agora = () => relogio() + adiantado;
@@ -78,6 +80,12 @@
         }
         return responder();
       },
+      // Na prévia já se está dentro; as redes são inventadas.
+      async situacao() { return { temSenha: true, podeCriar: false }; },
+      async entrar() {}, async criarSenha() {}, async trocarSenha() {},
+      async redes() { responder(); return redes(); },
+      async guardarRede(nome) { responder(); if (!guardadas.includes(nome)) guardadas.push(nome); return redes(); },
+      async esquecerRede(nome) { responder(); guardadas.splice(guardadas.indexOf(nome), 1); return redes(); },
       // Só da simulação: vai para 3 segundos antes da próxima mudança.
       pularEspera() { atualizar(); if (fim !== Infinity) adiantado += Math.max(0, fim - agora() - 3); },
       simularQueda(caiu) { semResposta = caiu; },

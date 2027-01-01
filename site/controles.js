@@ -15,7 +15,7 @@
     estado = novo; recebidoEm = performance.now();
     mostrar();
   }
-  const pedidos = RonPedidos.criar({ aoReceber: receber, aoAvisar: (texto) => avisar(texto || avisoDaCena) });
+  const pedidos = RonPedidos.criar({ aoReceber: receber, aoAvisar: (texto) => avisar(texto || avisoDaCena), aoPrecisarEntrar: () => { avisar(''); RonAcesso.abrir(); } });
   const mandar = (nome, valor) => pedidos.comando(() => ron.comando(nome, valor));
 
   function criarRostos(lugar, opcoes, largura, aoTocar) {
@@ -59,7 +59,7 @@
       b.setAttribute('aria-selected', aberta); $(`painel-${b.dataset.aba}`).hidden = !aberta;
     }
   }
-  for (const b of abas) b.onclick = () => abrirAba(b.dataset.aba);
+  for (const b of abas) b.onclick = () => { abrirAba(b.dataset.aba); if (b.dataset.aba === 'wifi') RonAcesso.verRedes(); };
   abrirAba('expressao');
 
   $('demonstracao').onclick = () => mandar('demonstracao');

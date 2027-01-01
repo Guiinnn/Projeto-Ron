@@ -53,7 +53,7 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 ## Etapas
 - [x] Página e rosto dormindo, na prévia do computador.
 - [x] Programa que toca cada expressão, em `expCod/ron/`, com comandos pelo cabo. Gravado na placa em 2026-12-31, com autorização; falta o usuário dizer se viu tudo certo.
-- [ ] Wi-Fi, senha e página servida pelo Ron.
+- [ ] Wi-Fi, senha e página servida pelo Ron: programados, compilam e passam nos testes do computador (63% do programa). Faltam o QA com revisão de segurança e a gravação, com autorização.
 - [ ] Testes na placa e no iPhone 11.
 
 ## Medido na placa em 2026-12-31, ainda sem Wi-Fi
@@ -61,7 +61,8 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - RAM livre: cerca de 324.700 bytes.
 - Pelo cabo: valores errados são recusados; "Dormir" apaga depois de 10 segundos e acorda com comando.
 - O tempo de cochilo continuou valendo depois de reiniciar. Tema e brilho dependem do que o usuário viu.
-- Sem explicação: no primeiro teste, a placa reiniciou 2 vezes com a tela apagada, e em 2 inícios a tela levou cerca de 2 segundos para responder. O código do reinício (POWERON_RESET) é o do botão EN ou de corte de energia, não o de travamento. Não se repetiu em 3 rodadas de sono nem em 30 reinícios.
+- Corrigido: ao reiniciar no meio de um envio, a tela podia demorar cerca de 2 segundos para responder (5 em 50 reinícios). Com `destravar()`, em `tela.h`, 0 em 60. Só dá para testar na placa; por isso não há teste automático.
+- Sem explicação: no primeiro teste, a placa reiniciou 2 vezes com a tela apagada. O código (POWERON_RESET) é o do botão EN ou de corte de energia, não o de travamento. Não se repetiu em 3 rodadas de sono.
 
 ## Parecer do QA
 - 2026-12-31, prévia e programa das expressões (até o commit b0db08e): aprovado. Pediu para corrigir os erros 6 e 7 antes do Wi-Fi, o que foi feito. As correções serão conferidas na próxima etapa.

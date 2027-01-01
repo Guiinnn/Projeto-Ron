@@ -89,6 +89,11 @@ constexpr bool memoriaRuim(uint8_t brilhoNovo) {
   return ajustesValidos(depois) && depois.brilho == brilhoNovo && depois.minutosAcordado == 7 && gravarEm(f, a) && f.gravacoes == 2;
 }
 `;
+const REGRAS = `#include "regras.h"
+constexpr const char *S63 = "123456789012345678901234567890123456789012345678901234567890123";
+constexpr uint32_t depoisDe(int erros, uint32_t passou, uint32_t comeco) { Tentativas t; for (int i = 0; i < erros; i++) t.errou(comeco); return t.espera(comeco + passou); }
+constexpr bool perdoa() { Tentativas t; for (int i = 0; i < 9; i++) t.errou(0); t.acertou(); t.errou(0); return t.espera(0) == 0; }
+`;
 const TEMA_FALSO = `
 constexpr uint16_t indice[] = {0, 1, 0};
 constexpr uint32_t posicoes[] = {0, 10, 20, 30};
@@ -126,12 +131,18 @@ const PROVAS = {
     static_assert(quadroNoInstante(b, 122 * 40) == 132 && quadroNoInstante(b, 123 * 40) == 33 && quadroNoInstante(b, 223 * 40) == 33 && quadroNoInstante(b, 4000000000u) < 133);`,
   'um ajuste guardado inválido não estraga os outros nem os novos': `
     static_assert(memoriaRuim(30));`,
+  'senhas erradas: 4 passam, depois a espera dobra até 16 minutos': `
+    static_assert(depoisDe(4, 0, 9) == 0 && depoisDe(5, 0, 9) == 30000 && depoisDe(5, 30000, 9) == 0 && depoisDe(6, 0, 9) == 60000 && depoisDe(99, 0, 9) == 960000 && depoisDe(5, 1000, UINT32_MAX) == 29000 && perdoa());`,
+  'aceita só senhas e nomes de rede do tamanho certo': `
+    static_assert(!senhaDoSiteValida("1234567") && senhaDoSiteValida("12345678") && !senhaDoSiteValida("") && senhaDeRedeValida("") && !senhaDeRedeValida("1234567") && senhaDeRedeValida(S63));
+    static_assert(!nomeDeRedeValido("") && nomeDeRedeValido("a") && !nomeDeRedeValido(S63));
+    constexpr uint8_t a[] = {1, 2}, b[] = {1, 3}; static_assert(iguaisSemPressa(a, a, 2) && !iguaisSemPressa(a, b, 2));`,
   'recusa desenhos que não preencham a tela exata': `${TEMA_FALSO}
     static_assert(abre(indice, 0) && !abre(indice, 1) && !abre(indice, 3) && !abre(soCurta, 0) && !abre(foraDaLista, 0));
     static_assert(abreCom(posicoes, 0) && !abreCom(passaDoFim, 1) && !abreCom(impar, 0));`,
 };
 for (const [nome, codigo] of Object.entries(PROVAS)) {
-  const erro = compilar(BASE + MEMORIA + codigo);
+  const erro = compilar(BASE + MEMORIA + REGRAS + codigo);
   conferir(!erro, `${nome}${erro && `\n${erro}`}`);
 }
 conferir(compilar(`${BASE}static_assert(recusa("brilho", "50"));`).includes('static assertion failed'), 'o teste acusa um resultado errado');
