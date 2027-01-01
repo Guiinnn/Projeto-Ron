@@ -84,6 +84,7 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - 2027-01-01, lista de redes (commit 8c1fd83): **reprovado (1ª vez depois da decisão da lista)**, com o erro 14: rede escondida nunca conectava. Confirmou os erros 11, 12 e 13.
 - 2027-01-01, correção (commit 219e349): **aprovado no computador**, com revisão de segurança. Apontou casos raros, corrigidos no commit a2faf8c.
 - 2027-01-01, casos raros e junção da main (commit 6f3260e): **reprovado (2ª vez depois da decisão da lista)**, com o erro 15, no aviso novo da rede escondida. Junção aprovada.
+- 2027-01-01, correção do erro 15 (commit 3b5802d): **aprovado no computador**. Falta o teste do usuário na placa e no iPhone.
 - Sugestão do QA, sem decisão: avisar ou tirar espaço no fim do nome digitado.
 - Riscos que ficam, para o usuário saber:
   - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas por até 16 minutos. Ele não ganha acesso, e os olhos continuam.

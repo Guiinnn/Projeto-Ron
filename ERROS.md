@@ -194,4 +194,4 @@
 - **Causa:** o aviso era escrito por cima de qualquer outro e não ficava ligado à rede dele.
 - **Solução:** só aparece se não houver motivo de outra rede, e sai ao esquecê-la ou ao entrar em qualquer rede.
 - **Proteção:** testes "erro 15", em `testes/testar-rede-na-placa.js`.
-- **Situação:** corrigido; falta a confirmação do QA.
+- **Situação:** resolvido, confirmado pelo QA no commit 3b5802d.
