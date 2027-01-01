@@ -95,7 +95,7 @@
 - **Data e tarefa:** 2026-12-31, tarefa 007
 - **Tipo:** bug
 - **O que houve:** em alguns reinícios, a tela levava cerca de 2,3 segundos para responder.
-- **Mensagem exata:** "a tela não respondeu", 2 vezes seguidas (texto aproximado).
+- **Mensagem exata:** `ERRO: a tela não respondeu. Confira os fios e o endereço (0x3C ou 0x3D).`, 2 vezes seguidas.
 - **Feito antes:** primeira gravação do `ron.ino`. O Líder chegou a descartar a causa cedo demais, depois de só 10 reinícios sem demora.
 - **Como repetir:** reiniciar a placa várias vezes enquanto ela desenha. Sem o conserto: 5 demoras em 50.
 - **Quem percebeu:** Líder, medindo pelo cabo.
