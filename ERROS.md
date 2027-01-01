@@ -143,3 +143,29 @@
 - **2ª reprovação (commit 5c1cf21):** se o celular perdia o Ron por um instante, a página parava em "Tentando entrar na rede" e não voltava a perguntar. Agora ela insiste por até 3 minutos e, se desistir, avisa.
 - **Proteção:** testes do motivo da falha, em `testes/testar-rede-na-placa.js`, e testes "redes", com queda no meio, em `testes/testar-site.js`.
 - **Situação:** corrigido; falta a confirmação do QA.
+
+## 12 - Cadastro de rede perdido sumia sem aviso
+- **Data e tarefa:** 2026-12-31, tarefa 007
+- **Tipo:** reprovação do QA (3ª)
+- **O que houve:** se o envio não chega ao Ron, a página volta ao normal em segundos, sem dizer que a rede não foi guardada.
+- **Mensagem exata:** "O Ron está trocando de rede. Esperando ele voltar."
+- **Feito antes:** correção da 2ª reprovação do erro 11, no commit b2da4eb.
+- **Como repetir:** derrubar a conexão na hora de tocar em Guardar rede e voltar 5 segundos depois.
+- **Quem percebeu:** QA.
+- **Causa:** ao reencontrar o Ron, a página não confere se a rede está na lista.
+- **Solução:** pendente.
+- **Proteção:** pendente.
+- **Situação:** aberto, à espera do usuário.
+
+## 13 - Motivo da falha ficava fora da parte visível da aba Wi-Fi
+- **Data e tarefa:** 2026-12-31, tarefa 007
+- **Tipo:** reprovação do QA (3ª)
+- **O que houve:** com 1 ou 2 redes guardadas, a mensagem aparece abaixo do corte do painel. Vale também para o aviso de sessão vencida.
+- **Mensagem exata:** nenhuma visível.
+- **Feito antes:** aba Wi-Fi com altura de 250 px e sem barra de rolagem.
+- **Como repetir:** em 414x715, com uma rede guardada, cadastrar outra com a senha errada.
+- **Quem percebeu:** QA.
+- **Causa:** a mensagem fica depois do botão, no fim do formulário.
+- **Solução:** pendente.
+- **Proteção:** pendente.
+- **Situação:** aberto, à espera do usuário.
