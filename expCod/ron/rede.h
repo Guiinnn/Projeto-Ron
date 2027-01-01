@@ -61,7 +61,7 @@ class Rede {
         entrouEm_ = agora;
         novidade_ = true;
         if (semVer_) marcarEscondida(tentando_);
-        if (falhaDe_ < 0 || falhaDe_ == tentando_) falha_ = "";
+        if (falhaDe_ < 0 || falhaDe_ == tentando_ || falhaLeve_) falha_ = "";
         pedida_ = -1;
         avisada_[0] = avisada_[tentando_ + 1] = false;
         escolha_.novaRodada();
@@ -71,9 +71,10 @@ class Rede {
         if (!semVer_) avisarFalha("Não consegui entrar na rede " + nomes_[tentando_] + ". Confira a senha dela ou chegue mais perto.", tentando_);
         else if (pedida_ == tentando_) avisarFalha("Não consegui entrar na rede " + nomes_[tentando_] + ", que não apareceu na busca. Confira o nome e a senha. Ela precisa ser de 2,4 GHz.", tentando_);
         else {  // normal fora de casa: a página conta, mas a telinha não incomoda
-          falha_ = "A rede escondida " + nomes_[tentando_] + " não respondeu. Pode estar longe ou ter mudado de senha.";
-          falhaDe_ = -1;
-          Serial.println("AVISO: " + falha_);
+          const String motivo = "A rede escondida " + nomes_[tentando_] + " não respondeu. Pode estar longe ou ter mudado de senha.";
+          Serial.println("AVISO: " + motivo);
+          // Não cobre o motivo de outra rede, que é o que a pessoa precisa resolver.
+          if (falha_.isEmpty() || falhaDe_ < 0 || falhaLeve_) { falha_ = motivo; falhaDe_ = tentando_; falhaLeve_ = true; }
         }
         WiFi.disconnect();
         escolha_.falhou(tentando_);
@@ -148,6 +149,7 @@ class Rede {
   bool avisada_[MAXIMO_DE_REDES + 1] = {};
   bool propriaAberta_ = false, novidade_ = false, falhaNova_ = false;
   bool escondida_[MAXIMO_DE_REDES] = {};  // redes que não aparecem na busca, mas já funcionaram
+  bool falhaLeve_ = false;  // rede escondida que não respondeu: perde o sentido ao entrar em qualquer rede
   bool semVer_ = false;  // a tentativa atual é de uma rede que não apareceu na busca
   int pedida_ = -1, tentando_ = -1, falhaDe_ = -1;
   uint32_t desde_ = 0, entrouEm_ = 0;
@@ -189,6 +191,7 @@ class Rede {
     if (!avisada_[qual + 1]) falhaNova_ = avisada_[qual + 1] = true;
     falha_ = motivo;
     falhaDe_ = qual;
+    falhaLeve_ = false;
     Serial.println("AVISO: " + motivo);
   }
 

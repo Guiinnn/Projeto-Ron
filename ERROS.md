@@ -182,3 +182,16 @@
 - **Solução:** tenta a recém-cadastrada mesmo sem vê-la e, se funcionar, lembra que ela é escondida.
 - **Proteção:** testes "rede escondida", em `testes/testar-rede-na-placa.js`, inclusive se ela aparecer uma vez na busca ou se a busca falhar.
 - **Situação:** resolvido, confirmado pelo QA no commit 219e349.
+
+## 15 - Aviso da rede escondida cobria o motivo de outra rede
+- **Data e tarefa:** 2027-01-01, tarefa 007
+- **Tipo:** reprovação do QA (2ª depois da decisão da lista)
+- **O que houve:** com uma rede escondida guardada e longe, a página falava dela em vez de dizer que a senha da rede nova estava errada. Esquecer a rede escondida também não tirava o aviso.
+- **Mensagem exata:** "A rede escondida Casa não respondeu. Pode estar longe ou ter mudado de senha."
+- **Feito antes:** correção dos casos raros do erro 14, no commit a2faf8c.
+- **Como repetir:** guardar uma rede escondida, desligá-la e cadastrar outra com a senha errada.
+- **Quem percebeu:** QA.
+- **Causa:** o aviso era escrito por cima de qualquer outro e não ficava ligado à rede dele.
+- **Solução:** só aparece se não houver motivo de outra rede, e sai ao esquecê-la ou ao entrar em qualquer rede.
+- **Proteção:** testes "erro 15", em `testes/testar-rede-na-placa.js`.
+- **Situação:** corrigido; falta a confirmação do QA.

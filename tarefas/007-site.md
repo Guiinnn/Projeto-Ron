@@ -82,7 +82,9 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - 2026-12-31, correções (commit 5c1cf21): **reprovado (2ª vez)** só pelo erro 11: com uma queda no meio, a página travava em "Tentando". Erros 9 e 10 confirmados. Corrigido no commit b2da4eb.
 - 2026-12-31, commit b2da4eb: **reprovado (3ª vez)**. O travamento sumiu, mas surgiram os erros 12 e 13. Pela regra, o trabalho parou à espera do usuário.
 - 2027-01-01, lista de redes (commit 8c1fd83): **reprovado (1ª vez depois da decisão da lista)**, com o erro 14: rede escondida nunca conectava. Confirmou os erros 11, 12 e 13.
-- 2027-01-01, correção (commit 219e349): **aprovado no computador**, com revisão de segurança. Os casos raros que ele apontou foram corrigidos em seguida. Falta o teste na placa e no iPhone.
+- 2027-01-01, correção (commit 219e349): **aprovado no computador**, com revisão de segurança. Apontou casos raros, corrigidos no commit a2faf8c.
+- 2027-01-01, casos raros e junção da main (commit 6f3260e): **reprovado (2ª vez depois da decisão da lista)**, com o erro 15, no aviso novo da rede escondida. Junção aprovada.
+- Sugestão do QA, sem decisão: avisar ou tirar espaço no fim do nome digitado.
 - Riscos que ficam, para o usuário saber:
   - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas por até 16 minutos. Ele não ganha acesso, e os olhos continuam.
   - quem tiver a placa em mãos consegue ler as senhas das redes guardadas nela.

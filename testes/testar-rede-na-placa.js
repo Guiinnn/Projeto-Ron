@@ -54,6 +54,16 @@ const CASOS = {
   'longe da rede escondida, usa as outras e não fica avisando': `c.mundo.ar[0].escondido = true; c.rede.guardar("Casa", "senha-certa"); c.passar(20); c.mundo.ar[0].ligado = false; c.rede.temFalhaNova();
     c.passar(10); if (!c.em("Celular")) return false;
     c.mundo.ar[1].ligado = false; c.passar(200); return c.rede.propriaAberta() && !c.rede.temFalhaNova() && c.rede.falha().tem("escondida Casa");`,
+  'erro 15: a rede escondida longe não cobre o motivo de outra rede': `c.rede.esquecer("Celular"); c.mundo.ar[0].escondido = true; c.rede.guardar("Casa", "senha-certa"); c.passar(20);
+    c.mundo.ar[0].ligado = false; c.passar(60); if (!c.rede.falha().tem("escondida Casa")) return false;
+    c.rede.guardar("Celular", "errada-errada"); c.passar(20);
+    for (int i = 0; i < 180; i++) { c.passar(1); if (!c.rede.falha().tem("rede Celular")) return false; }
+    c.rede.guardar("Celular", "outra-certa"); c.passar(40); return c.em("Celular") && c.rede.falha().isEmpty();`,
+  'erro 15: esquecer a rede escondida, ou entrar em outra, tira o aviso dela': `c.mundo.ar[1].ligado = false; c.mundo.ar[0].escondido = true; c.rede.guardar("Casa", "senha-certa"); c.passar(20); c.mundo.ar[0].ligado = false; c.passar(60);
+    if (!c.rede.falha().tem("escondida Casa")) return false;
+    c.mundo.ar[1].ligado = true; c.passar(60); if (!c.em("Celular") || !c.rede.falha().isEmpty()) return false;
+    c.mundo.ar[1].ligado = false; c.passar(60); if (!c.rede.falha().tem("escondida Casa")) return false;
+    c.rede.esquecer("Casa"); c.passar(60); return c.rede.falha().isEmpty();`,
   'rede escondida que apareceu uma vez na busca não é esquecida': `c.rede.esquecer("Celular"); c.mundo.ar[0].escondido = true; c.rede.guardar("Casa", "senha-certa"); c.passar(20);
     c.mundo.ar[0].escondido = false; c.mundo.conectado = false; c.passar(20); if (!c.em("Casa")) return false;
     c.mundo.ar[0].escondido = true; c.mundo.conectado = false; c.passar(60); return c.em("Casa");`,

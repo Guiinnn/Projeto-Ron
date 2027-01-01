@@ -10,5 +10,7 @@ Data: 2026-12-31
 ## Parecer do QA
 APROVADO. "Shell" sumir da lista só dá para conferir depois do merge.
 
+Em 2027-01-01, logo depois do merge, "Shell" ainda aparecia no GitHub (3,2%). Falta conferir de novo.
+
 ## Decisão do usuário
 Aceito em 2027-01-01. Envio e pull request autorizados.

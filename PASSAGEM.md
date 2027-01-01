@@ -16,7 +16,7 @@ Para compilar, no PowerShell:
 ```
 
 ## O que falta
-- Tarefa 007, na branch `claude/site-ron-ea66a9`, só neste computador. O visual está aprovado. O cadastro de Wi-Fi mostra a lista de redes encontradas, entra em rede escondida e avisa quando um cadastro se perde (erros 12 a 14).
+- Tarefa 007, na branch `claude/site-ron-ea66a9`, só neste computador. O visual está aprovado. O cadastro de Wi-Fi mostra a lista de redes encontradas, entra em rede escondida e avisa quando um cadastro se perde (erros 12 a 15).
   - A placa ainda está com a versão anterior (commit 5c1cf21, erros 9 a 11 corrigidos). Nela, a página abre no iPhone e a telinha obedece, mas o Ron não entrou na rede de casa, por causa desconhecida.
   - Falta: gravar a versão nova, com autorização; testar no iPhone a rede de casa, `ron.local`, a internet compartilhada, a fluidez do 3D, tema, brilho, troca de senha e o botão BOOT por 10 segundos; depois, o aceite e o envio, com autorização.
 - Tarefa 008: na `main`, mas em 2027-01-01, logo depois do merge, "Shell" ainda aparecia na lista do GitHub (3,2%). A configuração está certa no computador. Falta conferir de novo.
