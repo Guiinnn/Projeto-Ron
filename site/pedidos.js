@@ -46,14 +46,14 @@
   function conferirCadastro() {
     let esperado = null;
     return {
-      semResposta(nome, numero) { esperado = { nome, numero }; },
+      semResposta(numero) { esperado = numero; },
       desistir() { esperado = null; },
       esperando: () => esperado !== null,
       // Devolve se acabou de confirmar a chegada e o aviso a mostrar.
-      conferir({ cadastro, guardadas }) {
+      conferir({ cadastro }) {
         if (!esperado) return { chegou: false, aviso: '' };
-        if (cadastro === esperado.numero) { esperado = null; return { chegou: true, aviso: '' }; }
-        return { chegou: false, aviso: guardadas.includes(esperado.nome) ? 'Não consegui confirmar a senha nova desta rede. Toque em Guardar rede de novo.' : 'O cadastro não chegou ao Ron. Toque em Guardar rede de novo.' };
+        if (cadastro === esperado) { esperado = null; return { chegou: true, aviso: '' }; }
+        return { chegou: false, aviso: 'Não consegui confirmar o cadastro. Toque em Guardar rede de novo.' };
       },
     };
   }

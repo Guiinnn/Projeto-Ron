@@ -42,7 +42,7 @@ var RonAcesso = (function () {
 
   // ---------- Redes
   const cadastro = RonPedidos.conferirCadastro();
-  let escolhida = null, desenhadas = '', recusa = ''; // recusa: fica na tela até a próxima ação, mesmo que uma consulta dê certo
+  let escolhida = null, guardadas = [], desenhadas = '', recusa = ''; // recusa: fica na tela até a próxima ação, mesmo que uma consulta dê certo
   const avisarRede = (texto) => avisar('redeErro', texto);
   const limparAviso = () => { recusa = ''; avisarRede(''); };
   // rede: uma da lista, ou null para digitar o nome.
@@ -88,6 +88,7 @@ var RonAcesso = (function () {
       const linha = criar('div', 'linha', ''), b = criar('button', 'pequeno', 'Esquecer');
       b.onclick = async () => {
         if (!confirm(`Esquecer a rede ${nome}?`)) return;
+        limparAviso();
         try { redes.receber(await ron.esquecerRede(nome)); } catch (erro) { falhouPedido(erro); }
       };
       linha.append(criar('span', 'nome', nome), b);
@@ -95,7 +96,8 @@ var RonAcesso = (function () {
     }));
   }
   function mostrarRedes(situacao) {
-    const { dentro, endereco, guardadas, tentando, falha, procurando, buscaFalhou, perto } = situacao;
+    guardadas = situacao.guardadas;
+    const { dentro, endereco, tentando, falha, procurando, buscaFalhou, perto } = situacao;
     const { chegou, aviso } = cadastro.conferir(situacao);
     if (chegou) fecharCadastro();
     avisarRede(aviso || recusa || falha);
@@ -117,6 +119,8 @@ var RonAcesso = (function () {
   });
   $('formRede').onsubmit = (e) => {
     e.preventDefault();
+    // Pode ser uma cópia mal-intencionada da rede de casa.
+    if (escolhida && escolhida.aberta && guardadas.includes(escolhida.nome) && !confirm(`A rede ${escolhida.nome} já está guardada, mas agora aparece sem senha. Pode ser uma cópia falsa. Guardar mesmo assim?`)) return;
     enviar(e.target, 'redeErro', async () => {
       const nome = escolhida ? escolhida.nome : $('redeNome').value, numero = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       cadastro.desistir(); recusa = '';
@@ -124,7 +128,7 @@ var RonAcesso = (function () {
         const resposta = await RonPedidos.comLimite(ron.guardarRede(nome, $('redeSenha').value, numero), 10000);
         fecharCadastro(); redes.receber(resposta);
       } catch (erro) {
-        if (!erro.respondeu || erro.precisaEntrar) cadastro.semResposta(nome, numero);
+        if (!erro.respondeu || erro.precisaEntrar) cadastro.semResposta(numero);
         if (erro.precisaEntrar) abrir(); else if (!erro.respondeu) redes.insistir(); else recusa = erro.message;
         throw erro;
       }

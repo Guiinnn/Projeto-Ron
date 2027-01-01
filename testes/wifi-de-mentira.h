@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 struct String {
-  char d[120] = {};
+  char d[240] = {};
   size_t n = 0;
   constexpr String(const char *t = "") { while (*t) por(*t++); }
   constexpr explicit String(char c) { por(c); }
@@ -26,12 +26,12 @@ constexpr String operator+(const char *a, const String &b) { return String(a) + 
 enum { WIFI_AUTH_OPEN, WIFI_AUTH_WPA2_PSK };
 enum { WL_DISCONNECTED, WL_CONNECTED, WIFI_STA, WIFI_AP_STA, WIFI_SCAN_RUNNING = -1, WIFI_SCAN_FAILED = -2 };
 
-struct Roteador { String nome, senha; int forca = -50; bool ligado = true; };
+struct Roteador { String nome, senha; int forca = -50; bool ligado = true, escondido = false; };
 
 struct Mundo {
   uint32_t agora = 0, buscaEm = 0, entraEm = 0;
   Roteador ar[20];
-  String memoriaChave[16], memoriaValor[16], alvo, senhaAlvo;
+  String memoriaChave[24], memoriaValor[24], alvo, senhaAlvo;
   bool radioRuim = false, buscando = false, buscaFalhou = false, entrando = false, conectado = false, propria = false;
   int clientes = 0;
 
@@ -50,7 +50,7 @@ struct Mundo {
   constexpr void setAutoReconnect(bool) {}
   constexpr int status() const { return conectado ? WL_CONNECTED : WL_DISCONNECTED; }
   constexpr String SSID() const { return conectado ? alvo : String(); }
-  constexpr String SSID(int i) const { return ar[i].ligado ? ar[i].nome : String(); }
+  constexpr String SSID(int i) const { return ar[i].ligado && !ar[i].escondido ? ar[i].nome : String(); }
   constexpr int encryptionType(int i) const { return ar[i].senha.isEmpty() ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK; }
   constexpr int RSSI(int i) const { return ar[i].forca; }
   constexpr String localIP() const { return "192.168.0.20"; }
@@ -71,7 +71,7 @@ struct Mundo {
 struct Preferences {
   Mundo *m;
   constexpr explicit Preferences(Mundo *mundo) : m(mundo) {}
-  constexpr int lugar(const String &c) const { for (int i = 0; i < 16; i++) if (m->memoriaChave[i] == c || m->memoriaChave[i].isEmpty()) return i; throw "memoria cheia"; }
+  constexpr int lugar(const String &c) const { for (int i = 0; i < 24; i++) if (m->memoriaChave[i] == c || m->memoriaChave[i].isEmpty()) return i; throw "memoria cheia"; }
   constexpr bool begin(const char *, bool) { return true; }
   constexpr void end() {}
   constexpr size_t putString(const char *c, const String &v) { const int i = lugar(c); m->memoriaChave[i] = c; m->memoriaValor[i] = v; return v.length(); }

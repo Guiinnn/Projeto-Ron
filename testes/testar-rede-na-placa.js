@@ -46,6 +46,17 @@ const CASOS = {
   'se a rede cai, abre o Wi-Fi próprio; quando volta, entra e fecha o próprio': `c.mundo.ar[1].ligado = false; c.passar(20); if (!c.rede.propriaAberta() || c.rede.dentro()) return false;
     c.mundo.ar[1].ligado = true; c.passar(50); if (!c.em("Celular") || !c.rede.propriaAberta()) return false;
     c.passar(70); return c.em("Celular") && !c.rede.propriaAberta();`,
+  'entra em rede escondida, e de novo depois de religar': `c.mundo.ar[0].escondido = true; c.rede.guardar("Casa", "senha-certa"); c.passar(20);
+    if (!c.em("Casa") || !c.rede.falha().isEmpty()) return false;
+    c.rede.esquecer("Celular"); c.mundo.conectado = false;
+    Rede outra{&c.mundo}; outra.iniciar(); for (int i = 0; i < 40; i++) { c.mundo.andar(500); outra.atualizar(false); }
+    return outra.dentro() && c.mundo.conectado && c.mundo.alvo == String("Casa");`,
+  'longe da rede escondida, usa as outras e não fica avisando': `c.mundo.ar[0].escondido = true; c.rede.guardar("Casa", "senha-certa"); c.passar(20); c.mundo.ar[0].ligado = false; c.rede.temFalhaNova();
+    c.passar(10); if (!c.em("Celular")) return false;
+    c.mundo.ar[1].ligado = false; c.passar(200); return c.rede.propriaAberta() && !c.rede.temFalhaNova() && c.rede.falha().isEmpty();`,
+  'rede comum que sumiu não é tentada às cegas': `c.mundo.ar[1].ligado = false; c.passar(5); for (int i = 0; i < 200; i++) { c.passar(1); if (c.mundo.entrando) return false; } return true;`,
+  'cópia sem senha não se passa pela rede verdadeira': `c.mundo.ar[2] = {"Casa", "", -10, true}; c.rede.olhar(); c.passar(10); if (c.rede.porPerto(0).aberta) return false;
+    c.mundo.ar[2] = c.mundo.ar[0]; c.mundo.ar[0] = {"Casa", "", -10, true}; c.rede.olhar(); c.passar(10); return !c.rede.porPerto(0).aberta && c.rede.porPerto(0).forca == -10;`,
   'mostra as redes por perto, sem repetir nem trocar de rede': `c.mundo.ar[2] = {"Casa", "senha-certa", -60, true}; c.rede.olhar(); if (!c.rede.procurando()) return false;
     for (int i = 0; i < 10; i++) { c.passar(1); if (!c.em("Celular")) return false; }
     return !c.rede.procurando() && !c.rede.buscaFalhou() && c.rede.quantasPorPerto() == 2 && c.rede.porPerto(0).nome == String("Casa") && c.rede.porPerto(0).forca == -40 && !c.rede.porPerto(0).aberta;`,

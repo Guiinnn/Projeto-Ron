@@ -11,7 +11,7 @@ const conferir = (ok, texto) => { console.log(`${ok ? 'ok    ' : 'FALHOU'} - ${t
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 console.error = () => {}; // as falhas daqui são de propósito
 
-function abrirPagina(ron) {
+function abrirPagina(ron, confirmar = () => true) {
   const lugares = new Map(), trazidos = [];
   const criarElemento = (id = '') => ({
     id, textContent: '', value: '', hidden: false, disabled: false, filhos: [],
@@ -27,7 +27,7 @@ function abrirPagina(ron) {
     return lugares.get(id);
   };
   lugar('formRede').hidden = true;
-  const contexto = vm.createContext({ document: { getElementById: lugar, createElement: () => criarElemento() }, ron, console, confirm: () => true,
+  const contexto = vm.createContext({ document: { getElementById: lugar, createElement: () => criarElemento() }, ron, console, confirm: confirmar,
     RonPedidos: { ...pedidos, acompanhar: (o) => pedidos.acompanhar({ ...o, pausa: 5 }) } });
   vm.runInContext(`${ler('acesso.js')}\nthis.RonAcesso = RonAcesso;`, contexto);
   const enviar = (id) => lugar(id).onsubmit({ preventDefault() {}, target: lugar(id) });
@@ -66,13 +66,13 @@ function criarRon() {
   ron = criarRon(); p = abrirPagina(ron); await p.acesso.verRedes(); p.tocarNaRede(0);
   ron.aoGuardar = SEM_RESPOSTA; ron.erroNaConsulta = SEM_RESPOSTA; p.$('redeSenha').value = 'senha-boa';
   p.enviar('formRede'); await espera(20); ron.erroNaConsulta = null; await espera(20);
-  conferir(p.$('redeErro').textContent.startsWith('O cadastro não chegou') && !p.$('formRede').hidden && p.$('redeSenha').value === 'senha-boa', 'erro 12: cadastro perdido é avisado, e a senha digitada continua ali');
+  conferir(p.$('redeErro').textContent.startsWith('Não consegui confirmar o cadastro') && !p.$('formRede').hidden && p.$('redeSenha').value === 'senha-boa', 'erro 12: cadastro perdido é avisado, e a senha digitada continua ali');
   ron.aoGuardar = null; p.enviar('formRede'); await espera(20);
   conferir(p.$('redeErro').textContent === '' && p.$('formRede').hidden, 'erro 12: guardar de novo resolve e tira o aviso');
 
   ron = criarRon(); ron.base.perto[1].nome = 'Antiga'; p = abrirPagina(ron); await p.acesso.verRedes(); p.tocarNaRede(0);
   ron.aoGuardar = SEM_RESPOSTA; p.enviar('formRede'); await espera(20);
-  conferir(p.$('redeErro').textContent.startsWith('Não consegui confirmar a senha nova'), 'erro 12: também avisa quando a rede já estava guardada');
+  conferir(p.$('redeErro').textContent.startsWith('Não consegui confirmar o cadastro'), 'erro 12: também avisa quando a rede já estava guardada');
 
   ron = criarRon(); p = abrirPagina(ron); await p.acesso.verRedes(); p.tocarNaRede(0);
   const guardar = ron.guardarRede; ron.guardarRede = async (...d) => { await guardar(...d); throw SEM_RESPOSTA; };
@@ -82,12 +82,20 @@ function criarRon() {
   ron = criarRon(); p = abrirPagina(ron); await p.acesso.verRedes(); p.tocarNaRede(0);
   ron.aoGuardar = VENCIDA; p.enviar('formRede'); await espera(20);
   const pediu = !p.$('entrada').hidden; ron.aoGuardar = null; p.enviar('formEntrada'); await espera(20);
-  conferir(pediu && p.$('redeErro').textContent.startsWith('O cadastro não chegou'), 'entrada vencida: depois de entrar, avisa que falta guardar');
+  conferir(pediu && p.$('redeErro').textContent.startsWith('Não consegui confirmar o cadastro'), 'entrada vencida: depois de entrar, avisa que falta guardar');
+
+  ron = criarRon(); ron.base.guardadas = ['Fraca']; let perguntas = 0; p = abrirPagina(ron, () => { perguntas++; return false; }); await p.acesso.verRedes(); p.tocarNaRede(1);
+  p.enviar('formRede'); await espera(10);
+  conferir(perguntas === 1 && !ron.enviados.length, 'rede guardada que aparece sem senha: pergunta antes de trocar');
 
   // Erro 13
   ron = criarRon(); p = abrirPagina(ron); await p.acesso.verRedes();
   ron.base.falha = 'Não consegui entrar na rede Casa.'; await p.acesso.verRedes();
   conferir(p.trazidos.includes(ron.base.falha), 'erro 13: o motivo da falha é trazido para a parte visível');
+  ron.esquecerRede = async () => { throw Object.assign(new Error('Não consegui esquecer.'), { respondeu: true }); };
+  const esquecer = () => p.$('redesGuardadas').filhos.at(-1).filhos[1].onclick();
+  await esquecer(); await esquecer();
+  conferir(p.trazidos.filter((t) => t === 'Não consegui esquecer.').length === 2, 'a mesma falha repetida volta a ser trazida para a tela');
   const aba = pagina.slice(pagina.indexOf('id="painel-wifi"'));
   conferir(aba.indexOf('id="redeErro"') < aba.indexOf('id="formRede"'), 'erro 13: o aviso fica no alto da aba, antes do formulário e das listas');
 

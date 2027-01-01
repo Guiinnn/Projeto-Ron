@@ -169,3 +169,16 @@
 - **Solução:** o aviso fica no alto da aba e é trazido para a parte visível quando muda. O cadastro abre sozinho no painel, sem as listas.
 - **Proteção:** testes "erro 13", em `testes/testar-aba-wifi.js`. O tamanho na tela foi medido no navegador, em 414x719.
 - **Situação:** corrigido; falta a confirmação do QA.
+
+## 14 - Rede escondida nunca conectava
+- **Data e tarefa:** 2027-01-01, tarefa 007
+- **Tipo:** reprovação do QA (1ª depois da decisão da lista)
+- **O que houve:** a página deixa digitar o nome de uma rede escondida, mas o Ron desistia antes de tentar entrar.
+- **Mensagem exata:** "Não achei a rede Oculta por perto. Ela precisa ser de 2,4 GHz."
+- **Feito antes:** lista de redes, no commit 8c1fd83.
+- **Como repetir:** cadastrar, com nome e senha certos, uma rede que não mostra o nome.
+- **Quem percebeu:** QA.
+- **Causa:** o Ron só tentava redes cujo nome aparecia na busca.
+- **Solução:** tenta a recém-cadastrada mesmo sem vê-la e, se funcionar, lembra que ela é escondida.
+- **Proteção:** testes "rede escondida", em `testes/testar-rede-na-placa.js`.
+- **Situação:** corrigido; falta a confirmação do QA.
