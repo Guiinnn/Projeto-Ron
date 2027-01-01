@@ -100,10 +100,11 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - 2027-01-01, correção do erro 15 (commit 3b5802d): **aprovado no computador**. Falta o teste do usuário na placa e no iPhone.
 - Sugestão do QA, sem decisão: avisar ou tirar espaço no fim do nome digitado.
 - Riscos que ficam, para o usuário saber:
-  - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas por até 16 minutos. Ele não ganha acesso, e os olhos continuam.
+  - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas por até 16 minutos. Os olhos continuam.
+  - o site usa `http`, sem cifra: quem estiver na mesma rede e conseguir escutar o tráfego pode descobrir as senhas ou a chave de entrada e, com isso, ganhar acesso. Achado do Líder em 2027-01-01, confirmado no código. Antes, estava escrito aqui que não se ganhava acesso.
   - quem tiver a placa em mãos consegue ler as senhas das redes guardadas nela.
   - com um celular preso no Wi-Fi "Ron", a volta à rede conhecida demora até 2 minutos.
 
 ## Decisão do usuário
 - 2026-12-31: visual do site aprovado na prévia do computador (commit 87de204). Falta ver no iPhone 11.
-- Aceite da tarefa: pendente.
+- 2027-01-01: aceite e autorização para enviar a branch e abrir o pull request, no chat do Líder: "Aceito, pode enviar". Depois, pediu um backlog para corrigir no futuro as questões de segurança: ver `BACKLOG.md`. O achado do `http` veio depois do aceite.

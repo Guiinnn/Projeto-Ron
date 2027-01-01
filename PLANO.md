@@ -32,6 +32,7 @@ Um robozinho amigo, com olhos animados, que vai conversar usando IA. Começa com
 - Senha do Wi-Fi e chave da IA nunca ficam no código nem no GitHub, que é público.
 - A chave da IA nunca aparece na página do celular.
 - O site e a IA passam por revisão de segurança do QA.
+- Melhorias de segurança para o futuro: ver `BACKLOG.md`.
 
 ## Em aberto
 - Qual IA usar, a decidir na V.0.3. O usuário quer uma gratuita: ver `pesquisas/2026-12-31-ia-gratuita.md`.

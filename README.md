@@ -94,6 +94,8 @@ Com o Ron ligado, segure o botão **BOOT** por 10 segundos e solte quando a teli
 
 - O site é para uso na sua rede. Não o abra para a internet.
 - As senhas ficam na placa, e não no código. Quem tiver a placa em mãos consegue ler as senhas das redes guardadas nela.
+- O site usa `http`, sem cifra: quem estiver na mesma rede e conseguir escutar o tráfego pode descobrir as senhas digitadas e entrar. Use só em redes de confiança.
+- As melhorias em estudo estão em [`BACKLOG.md`](BACKLOG.md).
 
 ### Se algo der errado
 
