@@ -85,7 +85,7 @@ for (const tema of TEMAS) {
   r.simularQueda(true);
   conferir(await recusa(r.estado()) && await recusa(r.comando('dormir')), 'sem conexão, avisa em vez de fingir que deu certo');
 
-  // Erro 6: a falha de um comando sumia da tela quando outro pedido dava certo.
+  // Erro 7: a falha de um comando sumia da tela quando outro pedido dava certo.
   const mostrarErro = console.error;
   console.error = () => {};
   let aviso = '', hora = 0, recebidos = [];

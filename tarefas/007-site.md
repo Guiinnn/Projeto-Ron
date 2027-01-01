@@ -57,7 +57,7 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - [ ] Testes na placa e no iPhone 11.
 
 ## Parecer do QA
-- 2026-12-31, prévia e programa das expressões (até o commit b0db08e): aprovado. Pediu para corrigir os erros 5 e 6 antes do Wi-Fi, o que foi feito. As correções serão conferidas na próxima etapa.
+- 2026-12-31, prévia e programa das expressões (até o commit b0db08e): aprovado. Pediu para corrigir os erros 6 e 7 antes do Wi-Fi, o que foi feito. As correções serão conferidas na próxima etapa.
 - Wi-Fi, senha e revisão de segurança: pendente.
 
 ## Decisão do usuário

@@ -52,7 +52,7 @@
 - **Proteção:** teste "contorno de baixo do olho sem buracos", em `testes/testar-desenhos.js`.
 - **Situação:** resolvido, confirmado pelo QA no commit 1153647.
 
-## 5 - Ajuste guardado inválido fazia perder os ajustes novos
+## 6 - Ajuste guardado inválido fazia perder os ajustes novos
 - **Data e tarefa:** 2026-12-31, tarefa 007
 - **Tipo:** bug
 - **O que houve:** com um valor inválido na memória, o Ron usava os ajustes de fábrica, mas não consertava o valor. Um brilho novo era aceito e se perdia ao desligar.
@@ -65,7 +65,7 @@
 - **Proteção:** teste "um ajuste guardado inválido não estraga os outros nem os novos", em `testes/testar-ron-na-placa.js`.
 - **Situação:** corrigido; falta a confirmação do QA na próxima etapa.
 
-## 6 - Falha de comando podia sumir da página sem ser vista
+## 7 - Falha de comando podia sumir da página sem ser vista
 - **Data e tarefa:** 2026-12-31, tarefa 007
 - **Tipo:** bug
 - **O que houve:** se um comando falhasse depois de outro mais novo ser enviado, nada aparecia. Com um comando só, o aviso sumia em menos de 1 segundo.
