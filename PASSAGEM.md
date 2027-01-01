@@ -1,10 +1,10 @@
 # Passagem
 
-Atualizado em 2026-12-31.
+Atualizado em 2027-01-01.
 
 ## Onde parou
 - Tarefas 001 (README da V.0.1) e 002 (trava contra senhas): concluídas e na `main`.
-- Tarefas 003 (design), 004 (olhos na placa) e 005 (faixa amarela): aceitas pelo usuário. Tudo na branch `design/faixa-amarela`, com pull request para a `main`; o merge é do usuário.
+- Tarefas 003 (design), 004 (olhos na placa) e 005 (faixa amarela): concluídas e na `main`.
 
 - Instalados neste computador, com autorização: Arduino CLI 1.6.1, suporte ESP32 3.3.12, Adafruit GFX 2.0.1, SSD1306 2.5.18 e BusIO 1.17.4 (exigida pelas outras).
 - `expRaiva.ino` compila, com 22% da memória de programa. Não foi testado na placa.
@@ -16,9 +16,9 @@ Para compilar, no PowerShell:
 ```
 
 ## O que falta
-- Merge do pull request, pelo usuário.
-- V.0.2: site para trocar tema e expressão.
-- Sugestões do QA na tarefa 004, ainda não feitas.
+- Tarefa 007: site da V.0.2, combinado com o usuário e passado para um novo chat, que programa.
+- Tarefa 006: melhorias dos olhos, na branch `fix/melhorias-olhos`. Testadas na placa e aceitas. Falta o merge do usuário.
+- Tarefa 008: tirar "Shell" da lista de linguagens, na mesma branch, aceita. Depois do merge, conferir se "Shell" sumiu.
 
 ## Observado, sem tarefa aberta
 - `expRaiva.ino` não avisa se a tela falhar ao iniciar.

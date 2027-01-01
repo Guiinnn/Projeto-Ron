@@ -94,6 +94,33 @@ void conectarTela() {
   Serial.println("Tela pronta.");
 }
 
+// Os mesmos valores de display.begin(), para o caso de a tela ter perdido a energia por um instante.
+// begin() não serve aqui: ele desliga a tela antes de configurar, e os olhos piscariam.
+// Fica de fora também o comando que para a rolagem, que o Ron não usa.
+void reenviarConfiguracao() {
+  static const uint8_t comandos[] = {
+    SSD1306_SETDISPLAYCLOCKDIV, 0x80,
+    SSD1306_SETMULTIPLEX, 63,
+    SSD1306_SETDISPLAYOFFSET, 0,
+    SSD1306_SETSTARTLINE,
+    SSD1306_CHARGEPUMP, 0x14,
+    SSD1306_MEMORYMODE, 0x00,
+    SSD1306_SEGREMAP | 0x01,
+    SSD1306_COMSCANDEC,
+    SSD1306_SETCOMPINS, 0x12,
+    SSD1306_SETCONTRAST, 0xCF,
+    SSD1306_SETPRECHARGE, 0xF1,
+    SSD1306_SETVCOMDETECT, 0x40,
+    SSD1306_DISPLAYALLON_RESUME,
+    SSD1306_NORMALDISPLAY,
+    SSD1306_DISPLAYON,
+  };
+  Wire.beginTransmission(ENDERECO_TELA);
+  Wire.write((uint8_t)0x00);  // avisa que o que vem a seguir são comandos
+  Wire.write(comandos, sizeof(comandos));
+  if (Wire.endTransmission() != 0) Serial.println("AVISO: a tela não recebeu a configuração.");
+}
+
 void avisarCorrompido(const Tema &t) {
   Serial.printf("ERRO: dados corrompidos no tema \"%s\". Grave o programa de novo.\n", t.nome);
 }
@@ -109,23 +136,27 @@ void esperarProximoQuadro(uint32_t intervalo) {
 }
 
 // Toca a sequência inteira. Para no meio se a tela sumir ou os dados falharem.
-void tocar(size_t numero) {
+// Devolve false se a tela sumiu e voltou: o mesmo tema deve recomeçar.
+bool tocar(size_t numero) {
   const Tema &t = *temas[numero];
   const uint32_t inicio = micros();
+  reenviarConfiguracao();
   for (uint32_t i = 0; i < t.totalQuadros; i++) {
     if (!descompactar(t, i, display.getBuffer())) {
       temaBom[numero] = false;
       temasBons--;
-      return;
+      return true;
     }
     if (!telaResponde()) {
+      Serial.println("AVISO: a tela sumiu. Reconectando.");
       conectarTela();
-      return;
+      return false;
     }
     display.display();
     esperarProximoQuadro(1000000 / t.quadrosPorSegundo);
   }
   Serial.printf("Tema \"%s\": %.1f quadros por segundo\n", t.nome, t.totalQuadros * 1e6f / (micros() - inicio));
+  return true;
 }
 
 void setup() {
@@ -147,7 +178,7 @@ void setup() {
 }
 
 void loop() {
-  if (temaBom[temaAtual]) tocar(temaAtual);
+  if (temaBom[temaAtual] && !tocar(temaAtual)) return;
   if (!temaBom[temaAtual]) avisarCorrompido(*temas[temaAtual]);
   if (temasBons == 0) esperarUmSegundoPiscando();
   temaAtual = (temaAtual + 1) % TOTAL_TEMAS;
