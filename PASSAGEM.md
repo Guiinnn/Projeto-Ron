@@ -19,7 +19,9 @@ Para compilar, no PowerShell:
 - Tarefa 007, na branch `claude/site-ron-ea66a9`, só neste computador. O visual está aprovado. O cadastro de Wi-Fi mostra a lista de redes encontradas, entra em rede escondida e avisa quando um cadastro se perde (erros 12 a 15).
   - A placa está com a versão nova (commit 3b5802d), gravada em 2027-01-01 com autorização e aprovada pelo QA no computador.
   - O Ron entrou na rede de casa em 2027-01-01, visto pelo usuário no iPhone.
-  - Falta: testar no iPhone `ron.local`, a internet compartilhada, a fluidez do 3D, tema, brilho, troca de senha e o botão BOOT por 10 segundos; depois, o aceite e o envio, com autorização.
+  - O usuário testou o site no iPhone e na placa, em casa e com a internet compartilhada, e disse que deu certo.
+  - O README foi atualizado para a V.0.2.
+  - Falta: o aceite do usuário e o envio ao GitHub, com autorização.
 - Tarefa 008: na `main`, mas em 2027-01-01, logo depois do merge, "Shell" ainda aparecia na lista do GitHub (3,2%). A configuração está certa no computador. Falta conferir de novo.
 
 ## Observado, sem tarefa aberta

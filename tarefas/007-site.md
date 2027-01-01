@@ -56,7 +56,7 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - [x] Página e rosto dormindo, na prévia do computador.
 - [x] Programa que toca cada expressão, em `expCod/ron/`, com comandos pelo cabo. Gravado na placa em 2026-12-31, com autorização; falta o usuário dizer se viu tudo certo.
 - [x] Wi-Fi, senha e página servida pelo Ron: programados e aprovados pelo QA no computador, com revisão de segurança (64% do programa). Versão com a lista de redes (commit 3b5802d) gravada em 2027-01-01, com autorização.
-- [ ] Testes na placa e no iPhone 11.
+- [x] Testes na placa e no iPhone 11, feitos pelo usuário em 2027-01-01.
 
 ## Medido na placa em 2026-12-31, ainda sem Wi-Fi
 - 25 quadros por segundo em expressões, demonstração, rosto normal e cochilo.
@@ -84,7 +84,9 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 ## Visto pelo usuário no iPhone 11 em 2027-01-01, com a lista de redes
 - O Ron entrou na rede de casa: a página mostrou a rede e o endereço. `ron.local` também respondeu no computador.
 - Dentro da rede de casa: 25 quadros por segundo e cerca de 188.800 bytes de RAM livres.
-- Falta: `ron.local` no iPhone, internet compartilhada, fluidez do 3D, tema, brilho, troca de senha e BOOT por 10 segundos.
+- `ron.local` abriu no iPhone, na rede de casa.
+- "Deu tudo certo": resposta do usuário ao roteiro com expressão, tema, brilho, fluidez do 3D e internet compartilhada. Ele não detalhou item por item. Dito no chat do Líder do projeto.
+- "Os dois funcionaram": resposta ao roteiro com (1) troca da senha, com a antiga recusada e a nova aceita em aba privada, e (2) BOOT por 10 segundos, senha nova criada pelo Wi-Fi "Ron" e volta sozinho à rede guardada, sem pedir a senha dela. Dito no mesmo chat.
 
 ## Parecer do QA
 - 2026-12-31, prévia e programa das expressões (até o commit b0db08e): aprovado. Pediu para corrigir os erros 6 e 7 antes do Wi-Fi, o que foi feito. As correções serão conferidas na próxima etapa.
