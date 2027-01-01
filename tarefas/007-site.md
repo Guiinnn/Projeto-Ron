@@ -55,7 +55,7 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 ## Etapas
 - [x] Página e rosto dormindo, na prévia do computador.
 - [x] Programa que toca cada expressão, em `expCod/ron/`, com comandos pelo cabo. Gravado na placa em 2026-12-31, com autorização; falta o usuário dizer se viu tudo certo.
-- [ ] Wi-Fi, senha e página servida pelo Ron: programados, compilam e passam nos testes do computador (63% do programa). Faltam o QA com revisão de segurança e a gravação, com autorização.
+- [x] Wi-Fi, senha e página servida pelo Ron: programados e aprovados pelo QA no computador, com revisão de segurança (64% do programa). Falta gravar a versão com a lista de redes, com autorização.
 - [ ] Testes na placa e no iPhone 11.
 
 ## Medido na placa em 2026-12-31, ainda sem Wi-Fi
@@ -81,7 +81,8 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - Dos riscos que ele apontou, foram tratados: o botão BOOT funciona mesmo com o site preso, pausa entre as duas contas da senha e recusa de pedidos vindos de outros sites.
 - 2026-12-31, correções (commit 5c1cf21): **reprovado (2ª vez)** só pelo erro 11: com uma queda no meio, a página travava em "Tentando". Erros 9 e 10 confirmados. Corrigido no commit b2da4eb.
 - 2026-12-31, commit b2da4eb: **reprovado (3ª vez)**. O travamento sumiu, mas surgiram os erros 12 e 13. Pela regra, o trabalho parou à espera do usuário.
-- Sugestões do QA, sem decisão: escolher a rede numa lista das encontradas, tirar espaço no fim do nome e escrever no cabo o resultado de cada busca.
+- 2027-01-01, lista de redes (commit 8c1fd83): **reprovado (1ª vez depois da decisão da lista)**, com o erro 14: rede escondida nunca conectava. Confirmou os erros 11, 12 e 13.
+- 2027-01-01, correção (commit 219e349): **aprovado no computador**, com revisão de segurança. Os casos raros que ele apontou foram corrigidos em seguida. Falta o teste na placa e no iPhone.
 - Riscos que ficam, para o usuário saber:
   - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas por até 16 minutos. Ele não ganha acesso, e os olhos continuam.
   - quem tiver a placa em mãos consegue ler as senhas das redes guardadas nela.

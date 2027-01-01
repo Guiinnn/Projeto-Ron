@@ -38,4 +38,4 @@ Roteiro na placa:
 - O registro mostra uma desconexão. Não há confirmação separada do corte rápido só do VCC (passo 4).
 
 ## Decisão do usuário
-Pendente.
+Aceito em 2027-01-01. Envio e pull request autorizados.

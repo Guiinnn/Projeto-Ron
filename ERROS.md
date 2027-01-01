@@ -142,7 +142,7 @@
 - **Solução:** a página acompanha a tentativa e mostra o motivo; a telinha também avisa.
 - **2ª reprovação (commit 5c1cf21):** se o celular perdia o Ron por um instante, a página parava em "Tentando entrar na rede" e não voltava a perguntar. Agora ela insiste por até 3 minutos e, se desistir, avisa.
 - **Proteção:** testes do motivo da falha, em `testes/testar-rede-na-placa.js`, e testes "redes", com queda no meio, em `testes/testar-site.js`.
-- **Situação:** corrigido; falta a confirmação do QA.
+- **Situação:** resolvido, confirmado pelo QA no commit 219e349.
 
 ## 12 - Cadastro de rede perdido sumia sem aviso
 - **Data e tarefa:** 2026-12-31, tarefa 007
@@ -155,7 +155,7 @@
 - **Causa:** ao reencontrar o Ron, a página não confere se a rede está na lista.
 - **Solução:** cada cadastro leva um número, que o Ron devolve se o recebeu. Sem esse número, a página avisa para guardar de novo e mantém a senha digitada. Vale também para rede já guardada e para entrada vencida.
 - **Proteção:** testes "erro 12" e "entrada vencida", em `testes/testar-aba-wifi.js`.
-- **Situação:** corrigido; falta a confirmação do QA.
+- **Situação:** resolvido, confirmado pelo QA no commit 219e349.
 
 ## 13 - Motivo da falha ficava fora da parte visível da aba Wi-Fi
 - **Data e tarefa:** 2026-12-31, tarefa 007
@@ -168,7 +168,7 @@
 - **Causa:** a mensagem fica depois do botão, no fim do formulário.
 - **Solução:** o aviso fica no alto da aba e é trazido para a parte visível quando muda. O cadastro abre sozinho no painel, sem as listas.
 - **Proteção:** testes "erro 13", em `testes/testar-aba-wifi.js`. O tamanho na tela foi medido no navegador, em 414x719.
-- **Situação:** corrigido; falta a confirmação do QA.
+- **Situação:** resolvido, confirmado pelo QA no commit 219e349.
 
 ## 14 - Rede escondida nunca conectava
 - **Data e tarefa:** 2027-01-01, tarefa 007
@@ -180,5 +180,5 @@
 - **Quem percebeu:** QA.
 - **Causa:** o Ron só tentava redes cujo nome aparecia na busca.
 - **Solução:** tenta a recém-cadastrada mesmo sem vê-la e, se funcionar, lembra que ela é escondida.
-- **Proteção:** testes "rede escondida", em `testes/testar-rede-na-placa.js`.
-- **Situação:** corrigido; falta a confirmação do QA.
+- **Proteção:** testes "rede escondida", em `testes/testar-rede-na-placa.js`, inclusive se ela aparecer uma vez na busca ou se a busca falhar.
+- **Situação:** resolvido, confirmado pelo QA no commit 219e349.
