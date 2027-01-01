@@ -195,3 +195,16 @@
 - **Solução:** só aparece se não houver motivo de outra rede, e sai ao esquecê-la ou ao entrar em qualquer rede.
 - **Proteção:** testes "erro 15", em `testes/testar-rede-na-placa.js`.
 - **Situação:** resolvido, confirmado pelo QA no commit 3b5802d.
+
+## 16 - Trava de senhas bloqueia o site por alarme falso
+- **Data e tarefa:** 2027-01-01, tarefa 007
+- **Tipo:** reprovação do QA
+- **O que houve:** a trava impede o envio da branch, embora os trechos apontados não sejam senhas de verdade.
+- **Mensagem exata:** "ENVIO BLOQUEADO: possível senha ou chave nos itens acima."
+- **Feito antes:** programação do site, desde o commit 87de204. O teste da trava passava, mas ele usa exemplos próprios e não lê os commits da branch.
+- **Como repetir:** passar a branch pelo `.githooks/pre-push`, sem enviar. São 19 avisos, em 11 commits.
+- **Quem percebeu:** QA.
+- **Causa:** a trava estranha qualquer texto entre aspas depois de palavras como "chave", "password" e "senha". No site, elas são o nome de um desenho, um tipo de campo do navegador e a senha inventada de um teste.
+- **Solução:** pendente. Mudar só os arquivos não basta, porque a trava lê cada commit.
+- **Proteção:** pendente.
+- **Situação:** aberto, à espera da decisão do usuário.

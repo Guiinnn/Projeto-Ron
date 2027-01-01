@@ -13,7 +13,7 @@ Pedido pelo usuário em 2027-01-01, para deixar o Ron mais seguro mesmo liberand
 - **Pronto quando:** uma cópia da memória da placa não mostrar nenhuma senha.
 
 ### 2. Aparelho mal-intencionado na mesma rede
-- **Hoje:** ele pode travar o site por um tempo ou bloquear novas entradas por até 16 minutos. Os olhos continuam funcionando.
+- **Hoje:** ele pode travar o site por um tempo ou bloquear novas entradas e a troca de senha por até 16 minutos de cada vez, repetindo enquanto quiser. Quem já entrou continua usando quando o site não está travado, e os olhos continuam funcionando.
 - **Ideia:** contar os erros de senha por aparelho e limitar quanto tempo cada conexão ocupa o site.
 - **Pronto quando:** um aparelho errando a senha ou segurando conexões não impedir outro de entrar e usar.
 
@@ -24,6 +24,6 @@ Pedido pelo usuário em 2027-01-01, para deixar o Ron mais seguro mesmo liberand
 
 ### 4. Conexão sem proteção
 Achado do Líder, não pedido pelo usuário.
-- **Hoje:** o site usa `http`, sem cifra. A senha do site vai aberta ao entrar e ao trocá-la, a senha do Wi-Fi vai aberta no cadastro de rede, e a chave de entrada vai em cada comando. Quem já estiver na mesma rede e conseguir escutar o tráfego pode descobri-las e ganhar acesso.
+- **Hoje:** o site usa `http`, sem cifra. A senha do site vai aberta ao entrar e ao trocá-la (ao ser criada também, mas pelo Wi-Fi `Ron`, que tem senha própria), a senha do Wi-Fi vai aberta no cadastro de rede, e a chave de entrada vai em cada comando. Quem já estiver na mesma rede e conseguir escutar o tráfego pode descobri-las e ganhar acesso.
 - **Ideia:** usar conexão segura ou uma entrada que não mande a senha aberta. Medir antes a memória livre da placa.
 - **Pronto quando:** escutar a rede não revelar nenhuma senha nem a chave.

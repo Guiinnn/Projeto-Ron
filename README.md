@@ -72,7 +72,7 @@ Os desenhos foram ajustados para a tela azul com faixa amarela no topo. Também 
 4. Na aba **Wi-Fi**, toque em **Procurar**, escolha a sua rede, digite a senha dela e toque em **Guardar rede**. Para uma rede escondida, use **Digitar o nome da rede**.
 5. Com o celular de volta na sua rede, abra `http://ron.local` ou o endereço em números que aparece na telinha.
 
-O Ron guarda até 6 redes e entra sozinho na que encontrar. Sem nenhuma por perto, ele abre de novo o Wi-Fi `Ron`. Redes com página de login, como as de hotel, não funcionam: use a internet compartilhada do celular. No iPhone, ligue também **Maximizar Compatibilidade** em **Ajustes > Acesso Pessoal**.
+O Ron guarda até 6 redes e entra sozinho na que encontrar. Sem nenhuma por perto, ele abre de novo o Wi-Fi `Ron`. Redes com página de login, como as de hotel, não funcionam: use a internet compartilhada do celular. No iPhone, ligue também **Maximizar Compatibilidade** em **Ajustes > Acesso Pessoal**. Se o nome do celular não aparecer na lista, use **Digitar o nome da rede**.
 
 ### O que dá para controlar
 

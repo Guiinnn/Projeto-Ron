@@ -84,7 +84,7 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 ## Visto pelo usuário no iPhone 11 em 2027-01-01, com a lista de redes
 - O Ron entrou na rede de casa: a página mostrou a rede e o endereço. `ron.local` também respondeu no computador.
 - Dentro da rede de casa: 25 quadros por segundo e cerca de 188.800 bytes de RAM livres.
-- `ron.local` abriu no iPhone, na rede de casa.
+- `ron.local` abriu no iPhone, na rede de casa: "Abriu", dito pelo usuário no chat desta tarefa.
 - "Deu tudo certo": resposta do usuário ao roteiro com expressão, tema, brilho, fluidez do 3D e internet compartilhada. Ele não detalhou item por item. Dito no chat do Líder do projeto.
 - "Os dois funcionaram": resposta ao roteiro com (1) troca da senha, com a antiga recusada e a nova aceita em aba privada, e (2) BOOT por 10 segundos, senha nova criada pelo Wi-Fi "Ron" e volta sozinho à rede guardada, sem pedir a senha dela. Dito no mesmo chat.
 
@@ -98,13 +98,14 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - 2027-01-01, correção (commit 219e349): **aprovado no computador**, com revisão de segurança. Apontou casos raros, corrigidos no commit a2faf8c.
 - 2027-01-01, casos raros e junção da main (commit 6f3260e): **reprovado (2ª vez depois da decisão da lista)**, com o erro 15, no aviso novo da rede escondida. Junção aprovada.
 - 2027-01-01, correção do erro 15 (commit 3b5802d): **aprovado no computador**. Falta o teste do usuário na placa e no iPhone.
+- 2027-01-01, README, aceite e backlog (commit 0ac6062): **reprovado**. O limite de 16 minutos estava errado (corrigido), e a trava de senhas bloqueia o envio por alarme falso (erro 16, à espera do usuário). O resto do README confere com o código.
 - Sugestão do QA, sem decisão: avisar ou tirar espaço no fim do nome digitado.
 - Riscos que ficam, para o usuário saber:
-  - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas por até 16 minutos. Os olhos continuam.
+  - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas e a troca de senha por até 16 minutos de cada vez, repetindo enquanto quiser. Os olhos continuam. Antes, estava escrito "até 16 minutos", como se fosse o total.
   - o site usa `http`, sem cifra: quem estiver na mesma rede e conseguir escutar o tráfego pode descobrir as senhas ou a chave de entrada e, com isso, ganhar acesso. Achado do Líder em 2027-01-01, confirmado no código. Antes, estava escrito aqui que não se ganhava acesso.
   - quem tiver a placa em mãos consegue ler as senhas das redes guardadas nela.
   - com um celular preso no Wi-Fi "Ron", a volta à rede conhecida demora até 2 minutos.
 
 ## Decisão do usuário
 - 2026-12-31: visual do site aprovado na prévia do computador (commit 87de204). Falta ver no iPhone 11.
-- 2027-01-01: aceite e autorização para enviar a branch e abrir o pull request, no chat do Líder: "Aceito, pode enviar". Depois, pediu um backlog para corrigir no futuro as questões de segurança: ver `BACKLOG.md`. O achado do `http` veio depois do aceite.
+- 2027-01-01: aceite e autorização para enviar a branch e abrir o pull request, no chat do Líder: "Aceito, pode enviar". Depois, pediu um backlog para corrigir no futuro as questões de segurança: ver `BACKLOG.md`. O achado do `http` e a correção do limite de 16 minutos vieram depois do aceite.
