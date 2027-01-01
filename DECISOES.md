@@ -13,3 +13,8 @@
 | 2026-12-31 | Sequência de emoções sem parar | Rosto normal quando ninguém mexe; a sequência vira o botão "Demonstração" | 007 |
 | 2026-12-31 | Sem rosto dormindo | Ron cochila sozinho, com os tempos acordado e dormindo reguláveis no site | 007 |
 | 2026-12-31 | Site feito nesta conversa | Site programado em um novo chat | 007 |
+| 2026-12-31 | Site de fundo escuro, com o rosto em pontos no topo | Site em estilo vidro, azul enevoado, com um Ron de capuz em 3D ao fundo que muda de expressão | 007 |
+| 2026-12-31 | Senhas em aberto | O Ron inventa a senha do Wi-Fi próprio e a mostra na telinha; o usuário cria a do site; um botão da placa, por 10 segundos, permite criar outra | 007 |
+| 2027-01-01 | Digitar o nome da rede nova | Escolher a rede numa lista das encontradas e digitar só a senha (resposta "Pode ser", dada no chat do Líder) | 007 |
+| 2026-12-31 | Endereço da página em aberto | `ron.local` e o endereço em números na telinha ao entrar numa rede | 007 |
+| 2027-01-01 | Três limites de segurança do site sem destino: placa em mãos de outra pessoa, aparelho mal-intencionado na rede e uso por outras pessoas | Ficam para depois, em um backlog (dito no chat do Líder) | 007 |

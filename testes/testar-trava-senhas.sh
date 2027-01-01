@@ -206,6 +206,35 @@ const int PASSO = 100000; const char* passos = "esquerda";
 int tokenizer = 2; const char* tokens = "abcdef";'
 conferir passa "outros modelos e palavras parecidas"
 
+# Trechos do site que a trava acusava sem serem senhas (erro 16). O ~ quebra as palavras, como acima.
+novo_projeto
+while IFS= read -r linha; do printf '%s\n' "${linha//\~/}"; done > site.js <<'LINHAS'
+if (modo === 'apagado') return { cha~ve: 'sono', ...dormindo };
+campo.autocomplete = criando ? 'new-pass~word' : 'current-pass~word';
+c.mundo.ar[0].sen~ha = "nova-senha"; c.passar(100);
+LINHAS
+git add -A && git commit -q -m "trechos do site" || exit 1
+conferir passa "trechos do site que não são senhas"
+
+barrar_todas "senhas parecidas com os trechos do site" <<'LINHAS'
+return { cha~ve: '@', ...dormindo };
+return { cha~ve: 'sono@', ...dormindo };
+return { cha~ve: 'sono', sen~ha: '@' };
+return { minhacha~ve: 'sono', ...dormindo };
+const cha~ve = 'sono';
+campo.autocomplete = criando ? 'new-pass~word' : '@';
+campo.autocomplete = criando ? 'new-pass~word' : 'current-pass~word'; sen~ha = "@";
+const config = { 'new-pass~word' : '@' };
+c.mundo.ar[0].sen~ha = "nova-senha@";
+c.mundo.ar[0].sen~ha = "nova-senha"; WiFi.beg~in("casa", "@");
+const char* sen~ha = "nova-senha";
+sen~ha=nova-senha
+LINHAS
+
+novo_projeto
+salvar "a.txt" "limpo" "{ cha""ve: 'sono', }"
+conferir bloqueia "trecho do site na mensagem do commit"
+
 conferir_instalador() { # nome do caso, trava antiga continua ativa?
   total=$((total + 1))
   if saida=$(bash "$raiz/.githooks/instalar.sh" 2>&1) || [[ "$saida" != *"NÃO INSTALADA"* ]] || ! eval "$2"; then
