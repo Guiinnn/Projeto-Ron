@@ -52,6 +52,19 @@
 - **Proteção:** teste "contorno de baixo do olho sem buracos", em `testes/testar-desenhos.js`.
 - **Situação:** resolvido, confirmado pelo QA no commit 1153647.
 
+## 5 - Teste dizia conferir uma proteção sem provar
+- **Data e tarefa:** 2026-12-31, tarefa 006
+- **Tipo:** reprovação do QA (1ª)
+- **O que houve:** sem a linha `if (fim > t.tamanhoDados) return false;` do `olhosRon.ino`, o teste continuava passando. O programa estava certo; só o teste falhava em acusar.
+- **Mensagem exata:** "Todos os testes passaram."
+- **Feito antes:** testes novos para as proteções de `descompactar()`, no commit c47e8c5.
+- **Como repetir:** numa cópia do commit c47e8c5, apagar essa linha e rodar `node testes/testar-olhos-na-placa.js`.
+- **Quem percebeu:** QA.
+- **Causa:** o caso usava uma imagem que já enchia a tela, e outra proteção a barrava antes. O Líder provou só uma das proteções.
+- **Solução:** caso com a última imagem deslocada para além dos dados, e outro com quantidade ímpar de bytes.
+- **Proteção:** teste "imagem inexistente, fora dos dados ou incompleta é recusada", em `testes/testar-olhos-na-placa.js`. Cada proteção foi retirada numa cópia, e o teste acusou todas.
+- **Situação:** resolvido, confirmado pelo QA no commit 4e093ff.
+
 ## 6 - Ajuste guardado inválido fazia perder os ajustes novos
 - **Data e tarefa:** 2026-12-31, tarefa 007
 - **Tipo:** bug

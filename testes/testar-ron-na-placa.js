@@ -95,6 +95,8 @@ constexpr uint32_t posicoes[] = {0, 10, 20, 30};
 constexpr uint8_t dados[] = {255,1, 255,1, 255,1, 255,1, 4,9,  255,1, 255,1, 255,1, 255,1, 5,9,  255,1, 255,1, 255,1, 255,1, 3,9};
 constexpr Tema tema(uint16_t const *i, uint32_t crc) { return {"x", nullptr, 3, 3, 30, i, posicoes, dados, crc}; }
 constexpr uint16_t soCurta[] = {2, 2, 2}, foraDaLista[] = {3, 3, 3};
+constexpr uint32_t passaDoFim[] = {0, 10, 20, 40}, impar[] = {0, 9, 20, 30};
+constexpr bool abreCom(const uint32_t *p, uint32_t quadro) { uint8_t tela[TAMANHO_TELA] = {}; constexpr uint16_t i[] = {0, 2}; return descompactar(Tema{"x", nullptr, 2, 3, 30, i, p, dados, 0}, quadro, tela); }
 constexpr bool abre(const uint16_t *i, uint32_t quadro) { uint8_t tela[TAMANHO_TELA] = {}; return descompactar(tema(i, 0), quadro, tela) && tela[1019] == 1 && tela[1023] == 9; }
 `;
 const PROVAS = {
@@ -125,7 +127,8 @@ const PROVAS = {
   'um ajuste guardado inválido não estraga os outros nem os novos': `
     static_assert(memoriaRuim(30));`,
   'recusa desenhos que não preencham a tela exata': `${TEMA_FALSO}
-    static_assert(abre(indice, 0) && !abre(indice, 1) && !abre(indice, 3) && !abre(soCurta, 0) && !abre(foraDaLista, 0));`,
+    static_assert(abre(indice, 0) && !abre(indice, 1) && !abre(indice, 3) && !abre(soCurta, 0) && !abre(foraDaLista, 0));
+    static_assert(abreCom(posicoes, 0) && !abreCom(passaDoFim, 1) && !abreCom(impar, 0));`,
 };
 for (const [nome, codigo] of Object.entries(PROVAS)) {
   const erro = compilar(BASE + MEMORIA + codigo);

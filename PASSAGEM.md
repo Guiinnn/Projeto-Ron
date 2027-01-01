@@ -17,7 +17,8 @@ Para compilar, no PowerShell:
 
 ## O que falta
 - Tarefa 007, na branch `claude/site-ron-ea66a9`, só neste computador: a prévia do site está aprovada e o programa das expressões, em `expCod/ron/`, compila e passa nos testes. Faltam gravar na placa, fazer Wi-Fi, senha e página, e testar no iPhone.
-- Tarefa 006: melhorias dos olhos na branch `fix/melhorias-olhos`, aprovadas pelo QA no computador. Falta compilar e passar pelo QA o último ajuste, gravar na placa com autorização, seguir o roteiro da tarefa e ter o aceite.
+- Tarefa 006: melhorias dos olhos na branch `fix/melhorias-olhos`, aprovadas pelo QA no computador. Gravadas e testadas na placa com o usuário. Falta o aceite e o envio, com autorização.
+- Tarefa 008: tirar "Shell" da lista de linguagens, na mesma branch, aprovada pelo QA. Falta enviar com autorização; só aparece depois do merge.
 
 ## Observado, sem tarefa aberta
 - `expRaiva.ino` não avisa se a tela falhar ao iniciar.

@@ -132,6 +132,9 @@ for (const tema of TEMAS) {
     { ...t, indice: [ultima, ...t.indice.slice(1)] },
     comPosicao(t.indice[0] + 1, t.tamanhoDados + 2),
     comPosicao(t.indice[0] + 1, t.posicoes[t.indice[0] + 1] - 2),
+    comPosicao(t.indice[0] + 1, t.posicoes[t.indice[0] + 1] - 1),
+    // A última imagem deslocada passa do fim dos dados sem encher a tela antes.
+    { ...t, indice: [ultima - 1, ...t.indice.slice(1)], posicoes: t.posicoes.map((p, n) => (n >= ultima - 1 ? p + 2 : p)) },
   ].map((ruim) => tentar(() => descompactar(ruim, 0)));
   conferir(ruins.every((r) => r === null), `${nome}: imagem inexistente, fora dos dados ou incompleta é recusada`);
   conferir(programa.includes(`#include "tema${tema.id}.h"`) && programa.includes(`&tema${tema.id},`), `${nome}: está na lista do olhosRon.ino`);
