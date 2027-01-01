@@ -64,6 +64,10 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - Corrigido: ao reiniciar no meio de um envio, a tela podia demorar cerca de 2 segundos para responder (5 em 50 reinícios). Com `destravar()`, em `tela.h`, 0 em 60. Só dá para testar na placa; por isso não há teste automático.
 - Sem explicação: no primeiro teste, a placa reiniciou 2 vezes com a tela apagada. O código (POWERON_RESET) é o do botão EN ou de corte de energia, não o de travamento. Não se repetiu em 3 rodadas de sono.
 
+## Medido na placa em 2026-12-31, com o Wi-Fi próprio aberto
+- 25 quadros por segundo no rosto normal. Cai para perto de zero só enquanto a telinha mostra um recado, que é parado.
+- RAM livre: cerca de 199.300 bytes, sem nenhum celular conectado. Falta medir com a página aberta.
+
 ## Parecer do QA
 - 2026-12-31, prévia e programa das expressões (até o commit b0db08e): aprovado. Pediu para corrigir os erros 6 e 7 antes do Wi-Fi, o que foi feito. As correções serão conferidas na próxima etapa.
 - Wi-Fi, senha e revisão de segurança: pendente.
