@@ -62,7 +62,7 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - Pelo cabo: valores errados são recusados; "Dormir" apaga depois de 10 segundos e acorda com comando.
 - O tempo de cochilo continuou valendo depois de reiniciar. Tema e brilho dependem do que o usuário viu.
 - Corrigido: ao reiniciar no meio de um envio, a tela podia demorar cerca de 2 segundos para responder (5 em 50 reinícios). Com `destravar()`, em `tela.h`, 0 em 60. Só dá para testar na placa; por isso não há teste automático.
-- Sem explicação: no primeiro teste, a placa reiniciou 2 vezes com a tela apagada. O código (POWERON_RESET) é o do botão EN ou de corte de energia, não o de travamento. Não se repetiu em 3 rodadas de sono.
+- Causa provável, não provada: mau contato. No primeiro teste, a placa reiniciou 2 vezes com a tela apagada; o usuário contou, pelo outro chat, que mexeu nela e que os fios estão meio soltos. O código (POWERON_RESET) é o do botão EN ou de corte de energia, não o de travamento. Não se repetiu em 3 rodadas de sono.
 
 ## Medido na placa em 2026-12-31, com o Wi-Fi próprio aberto
 - 25 quadros por segundo no rosto normal. Cai para perto de zero só enquanto a telinha mostra um recado, que é parado.
