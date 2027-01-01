@@ -4,7 +4,7 @@
   // buscar e guarda são trocados nos testes.
   function criar({ buscar = (...a) => fetch(...a), guarda = localStorage } = {}) {
     async function pedir(caminho, dados) {
-      const chave = guarda.getItem(LUGAR), opcoes = { headers: chave ? { 'X-Ron-Chave': chave } : {}, cache: 'no-store' };
+      const chave = guarda.getItem(LUGAR), opcoes = { headers: { 'X-Ron-Pagina': '1', ...(chave && { 'X-Ron-Chave': chave }) }, cache: 'no-store' };
       if (dados) { opcoes.method = 'POST'; opcoes.body = new URLSearchParams(dados); }
       let resposta;
       try { resposta = await buscar(`/api/${caminho}`, opcoes); } catch { throw new Error('Sem resposta do Ron.'); }

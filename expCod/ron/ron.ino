@@ -72,17 +72,22 @@ void avisarRede(uint32_t dura) {
 }
 
 // Um toque mostra como achar o site. Por 10 segundos, apaga a senha do site, sem perder as redes.
+// Roda no loop(), e não na tarefa do site: assim funciona mesmo se um aparelho na rede prender o site.
+volatile bool pediuAviso = false;
 void cuidarDoBotao() {
   static uint32_t desde = 0;
+  static uint32_t religarEm = 0;
   static bool apertado = false, feito = false;
+  if (religarEm && (int32_t)(millis() - religarEm) >= 0 && digitalRead(PINO_BOTAO) == HIGH) ESP.restart();  // solto: apertado ao ligar, este botão prende a placa no modo de gravação
   const bool agora = digitalRead(PINO_BOTAO) == LOW;
   if (agora && !apertado) { desde = millis(); feito = false; }
   if (agora && !feito && millis() - desde >= 10000) {
     feito = true;
-    const bool certo = acesso.apagar();
-    avisarNaTela("Senha do site", certo ? "Apagada.\nSolte o botao." : "ERRO: nao consegui\napagar a senha.", 4000);
+    const bool certo = Acesso::apagar();
+    avisarNaTela("Senha do site", certo ? "Apagada.\nVou religar." : "ERRO: nao consegui\napagar a senha.", 4000);
+    if (certo) religarEm = millis() + 2000;
   }
-  if (!agora && apertado && !feito && millis() - desde > 50) avisarRede(15000);
+  if (!agora && apertado && !feito && millis() - desde > 50) pediuAviso = true;
   apertado = agora;
 }
 
@@ -101,10 +106,11 @@ void tarefaDoSite(void *) {
   while (true) {
     rede.atualizar(!acesso.temSenha());
     site.atender();
-    cuidarDoBotao();
+    if (pediuAviso) { pediuAviso = false; avisarRede(15000); }
     // Com o Wi-Fi próprio aberto e ninguém nele, mostra a senha por 10 segundos a cada minuto.
     const bool esperando = rede.propriaAberta() && !(rede.dentro() && acesso.temSenha()) && rede.clientes() == 0;
     if (rede.temNovidade()) avisarRede(8000);
+    else if (rede.temFalhaNova()) avisarNaTela("Wi-Fi", "Nao consegui entrar.\nVeja o motivo na aba\nWi-Fi do site.", 6000);
     else if (esperando && paradoAcordado() && (!avisou || millis() - ultimoAviso > 60000)) { avisou = true; ultimoAviso = millis(); avisarRede(10000); }
     delay(2);
   }
@@ -202,6 +208,7 @@ void setup() {
 
 void loop() {
   lerCabo();
+  cuidarDoBotao();
   mostrarRosto();
   medir();
   delay(1);  // dá a vez às outras tarefas da placa, como o Wi-Fi

@@ -76,7 +76,7 @@
 - **Causa:** a gravação comparava com o ajuste em uso, e não com o que estava guardado.
 - **Solução:** trocar só o valor inválido, gravar o conserto e comparar com o que está na memória.
 - **Proteção:** teste "um ajuste guardado inválido não estraga os outros nem os novos", em `testes/testar-ron-na-placa.js`.
-- **Situação:** corrigido; falta a confirmação do QA na próxima etapa.
+- **Situação:** resolvido, confirmado pelo QA no commit 4802c03.
 
 ## 7 - Falha de comando podia sumir da página sem ser vista
 - **Data e tarefa:** 2026-12-31, tarefa 007
@@ -89,4 +89,56 @@
 - **Causa:** a página ignorava tudo o que vinha de um pedido antigo, inclusive a falha.
 - **Solução:** `site/pedidos.js` sempre mostra a falha de um comando e a mantém por 6 segundos. Também desiste de um pedido sem resposta depois de 5 segundos.
 - **Proteção:** 5 testes "pedidos", em `testes/testar-site.js`.
-- **Situação:** corrigido; falta a confirmação do QA na próxima etapa.
+- **Situação:** resolvido, confirmado pelo QA no commit 4802c03.
+
+## 8 - Telinha demorava depois de reiniciar
+- **Data e tarefa:** 2026-12-31, tarefa 007
+- **Tipo:** bug
+- **O que houve:** em alguns reinícios, a tela levava cerca de 2,3 segundos para responder.
+- **Mensagem exata:** "a tela não respondeu", 2 vezes seguidas (texto aproximado).
+- **Feito antes:** primeira gravação do `ron.ino`. O Líder chegou a descartar a causa cedo demais, depois de só 10 reinícios sem demora.
+- **Como repetir:** reiniciar a placa várias vezes enquanto ela desenha. Sem o conserto: 5 demoras em 50.
+- **Quem percebeu:** Líder, medindo pelo cabo.
+- **Causa:** provável: reiniciada no meio de um envio, a tela segurava o fio de dados.
+- **Solução:** `destravar()`, em `tela.h`, solta o fio ao ligar. Com ele: 0 demoras em 60.
+- **Proteção:** sem teste automático, porque só acontece com a placa e a tela de verdade. A medida fica registrada aqui.
+- **Situação:** resolvido, pela medida na placa.
+
+## 9 - Dava para criar a primeira senha sem estar no Wi-Fi do Ron
+- **Data e tarefa:** 2026-12-31, tarefa 007
+- **Tipo:** reprovação do QA (1ª), segurança
+- **O que houve:** com o Ron numa rede e sem senha do site, outro aparelho dessa rede poderia criar a senha.
+- **Mensagem exata:** nenhuma.
+- **Feito antes:** primeira versão de `expCod/ron/site.h`, no commit 4802c03.
+- **Como repetir:** apagar a senha pelo botão BOOT e, de um computador da mesma rede, criar uma rota até 192.168.4.1 e mandar `nova` para `/api/senha`. O QA concluiu pelo código; ninguém fez o ataque na placa.
+- **Quem percebeu:** QA.
+- **Causa:** o programa conferia só o endereço de chegada, que também se alcança pela rede da casa.
+- **Solução:** sem senha do site, o Ron sai das outras redes e só mantém a própria. Criar a senha exige isso.
+- **Proteção:** testes "a primeira senha só nasce pelo Wi-Fi próprio", em `testes/testar-ron-na-placa.js`, e "sem senha do site, sai de toda rede", em `testes/testar-rede-na-placa.js`.
+- **Situação:** corrigido; falta a confirmação do QA.
+
+## 10 - Uma rede com senha errada impedia o Ron de usar as outras
+- **Data e tarefa:** 2026-12-31, tarefa 007
+- **Tipo:** reprovação do QA (1ª)
+- **O que houve:** o Ron tentava para sempre a rede conhecida mais forte, mesmo com a senha errada.
+- **Mensagem exata:** `AVISO: não consegui entrar na rede. Confira a senha dela.`
+- **Feito antes:** primeira versão de `expCod/ron/rede.h`, no commit 4802c03.
+- **Como repetir:** dentro de uma rede fraca que funciona, cadastrar uma mais forte com a senha errada.
+- **Quem percebeu:** QA.
+- **Causa:** a escolha não lembrava quais redes já tinham falhado.
+- **Solução:** pula as que falharam e só as tenta de novo na próxima rodada.
+- **Proteção:** `testes/testar-rede-na-placa.js`, que roda o `rede.h` de verdade com um Wi-Fi de mentira. Tirando a correção, ele acusa.
+- **Situação:** corrigido; falta a confirmação do QA.
+
+## 11 - A página não contava que o Ron não entrou na rede
+- **Data e tarefa:** 2026-12-31, tarefa 007
+- **Tipo:** reprovação do QA (1ª)
+- **O que houve:** com a senha da rede errada, a página dizia que estava guardada, e o endereço prometido nunca aparecia.
+- **Mensagem exata:** "Guardada. O endereço novo aparece na telinha."
+- **Feito antes:** primeira versão da aba Wi-Fi, no commit 4802c03.
+- **Como repetir:** cadastrar uma rede com a senha errada.
+- **Quem percebeu:** QA.
+- **Causa:** o motivo só saía pelo cabo.
+- **Solução:** a página acompanha a tentativa e mostra o motivo; a telinha também avisa.
+- **Proteção:** testes do motivo da falha, em `testes/testar-rede-na-placa.js`. A mensagem na página é conferida pelo QA no navegador.
+- **Situação:** corrigido; falta a confirmação do QA.

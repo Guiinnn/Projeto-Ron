@@ -36,3 +36,31 @@ class Tentativas {
  private:
   uint32_t erros_ = 0, ultimoErro_ = 0, bloqueio_ = 0;
 };
+
+// A primeira senha só pode nascer pelo Wi-Fi próprio, cuja senha aparece na telinha. Conferir só o endereço
+// não basta: pela rede da casa também dá para alcançar o endereço do Wi-Fi próprio. Por isso, o Ron precisa estar fora dela.
+constexpr bool podeCriarSenha(bool memoriaFalhou, bool temSenha, bool propriaAberta, bool foraDeOutraRede, bool peloEnderecoProprio) {
+  return !memoriaFalhou && !temSenha && propriaAberta && foraDeOutraRede && peloEnderecoProprio;
+}
+
+// Qual rede conhecida tentar: a recém-cadastrada primeiro, depois a mais forte, pulando as que já falharam nesta rodada.
+template <int N>
+class Escolha {
+ public:
+  constexpr void comecarBusca() { for (int &f : forca_) f = NAO_VISTA; }
+  constexpr void vi(int i, int forca) { if (i >= 0 && i < N && forca > forca_[i]) forca_[i] = forca; }
+  constexpr bool vista(int i) const { return forca_[i] != NAO_VISTA; }
+  constexpr void falhou(int i) { falhou_[i] = true; }
+  constexpr void esquecerFalha(int i) { falhou_[i] = false; }
+  constexpr void novaRodada() { for (bool &f : falhou_) f = false; }
+  constexpr int melhor(int pedida) const {
+    if (pedida >= 0 && vista(pedida) && !falhou_[pedida]) return pedida;
+    int m = -1;
+    for (int i = 0; i < N; i++) if (vista(i) && !falhou_[i] && (m < 0 || forca_[i] > forca_[m])) m = i;
+    return m;
+  }
+ private:
+  static constexpr int NAO_VISTA = -1000;
+  int forca_[N] = {};
+  bool falhou_[N] = {};
+};

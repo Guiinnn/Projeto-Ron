@@ -70,7 +70,12 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 
 ## Parecer do QA
 - 2026-12-31, prévia e programa das expressões (até o commit b0db08e): aprovado. Pediu para corrigir os erros 6 e 7 antes do Wi-Fi, o que foi feito. As correções serão conferidas na próxima etapa.
-- Wi-Fi, senha e revisão de segurança: pendente.
+- 2026-12-31, Wi-Fi, senha e página (commit 4802c03): **reprovado (1ª vez)**, com os erros 9, 10 e 11. Confirmou a correção dos erros 6 e 7.
+- Dos riscos que ele apontou, foram tratados: o botão BOOT funciona mesmo com o site preso, pausa entre as duas contas da senha e recusa de pedidos vindos de outros sites.
+- Riscos que ficam, para o usuário saber:
+  - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas por até 16 minutos. Ele não ganha acesso, e os olhos continuam.
+  - quem tiver a placa em mãos consegue ler as senhas das redes guardadas nela.
+  - com um celular preso no Wi-Fi "Ron", a volta à rede conhecida demora até 2 minutos.
 
 ## Decisão do usuário
 - 2026-12-31: visual do site aprovado na prévia do computador (commit 87de204). Falta ver no iPhone 11.

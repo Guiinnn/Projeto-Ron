@@ -1,0 +1,68 @@
+// Roda o expCod/ron/rede.h de verdade, com um Wi-Fi de mentira, no compilador do ESP32.
+// Só a troca de nomes abaixo muda no arquivo; toda a lógica testada é a que vai para a placa.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const PASTA = path.join(__dirname, '../expCod/ron');
+
+const raiz = path.join(process.env.LOCALAPPDATA || '', 'Arduino15/packages/esp32/tools/esp-x32');
+const compilador = fs.existsSync(raiz) && fs.readdirSync(raiz).map((v) => path.join(raiz, v, 'bin/xtensa-esp32-elf-g++.exe')).find(fs.existsSync);
+if (!compilador) { console.log('FALHOU - não achei o compilador do ESP32 em Arduino15. Sem ele, a rede não foi testada.'); process.exit(1); }
+
+let rede = fs.readFileSync(path.join(PASTA, 'rede.h'), 'utf8').replace(/\r\n/g, '\n').replace(/^#(pragma once|include <.*)\n/gm, '');
+const trocar = (de, para) => { if (!rede.includes(de)) throw new Error(`rede.h não tem mais: ${de}`); rede = rede.replaceAll(de, para); };
+trocar('class Rede {\n public:\n', 'class Rede {\n public:\n  Mundo *m;\n  constexpr explicit Rede(Mundo *mundo) : m(mundo) {}\n');
+trocar('Preferences p;', 'Preferences p(m);');
+trocar('millis()', 'm->agora');
+for (const nome of ['WiFi', 'MDNS', 'Serial']) trocar(`${nome}.`, 'm->');
+
+const BASE = `#include "wifi-de-mentira.h"
+${rede}
+// "Celular" funciona e é fraca; "Casa" é forte. O Ron começa dentro de "Celular".
+struct Cena {
+  Mundo mundo; Rede rede{&mundo};
+  constexpr Cena() {
+    mundo.ar[0] = {"Casa", "senha-certa", -40, true}; mundo.ar[1] = {"Celular", "outra-certa", -70, true}; mundo.ar[2] = {"Vizinho", "x", -20, true};
+    rede.iniciar(); rede.guardar("Celular", "outra-certa"); passar(20);
+    if (!em("Celular")) throw "o Ron deveria comecar dentro de Celular";
+  }
+  constexpr void passar(int segundos, bool soPropria = false) { for (int i = 0; i < segundos * 2; i++) { mundo.andar(500); rede.atualizar(soPropria); } }
+  constexpr bool em(const char *nome) const { return rede.dentro() && mundo.conectado && mundo.alvo == String(nome); }
+};
+`;
+const CASOS = {
+  'com a senha certa, entra na rede nova': `c.rede.guardar("Casa", "senha-certa"); c.passar(20); return c.em("Casa") && c.rede.falha().isEmpty();`,
+  'com a senha errada, volta para a que funciona e conta o motivo': `c.rede.guardar("Casa", "errada-errada"); c.passar(60); return c.em("Celular") && c.rede.falha().tem("Casa") && c.rede.falha().tem("senha") && c.rede.temFalhaNova();`,
+  'rede que não está por perto: volta e conta o motivo': `c.rede.guardar("Praia", "qualquer-uma"); c.passar(60); return c.em("Celular") && c.rede.falha().tem("Praia") && c.rede.falha().tem("2,4 GHz");`,
+  'cadastrar outra no meio de uma tentativa funciona': `c.rede.guardar("Casa", "errada-errada"); c.passar(4); c.rede.guardar("Casa", "senha-certa"); c.passar(20); return c.em("Casa") && c.rede.falha().isEmpty();`,
+  'esquecer a rede que está sendo tentada passa para a próxima': `c.rede.guardar("Casa", "errada-errada"); c.passar(4); c.rede.esquecer("Casa"); c.passar(20); return c.em("Celular") && c.rede.falha().isEmpty();`,
+  'o aviso some quando a rede volta a funcionar, e não se repete à toa': `c.rede.esquecer("Celular"); c.rede.guardar("Casa", "nova-senha"); c.passar(30);
+    if (!c.rede.temFalhaNova() || c.rede.falha().isEmpty()) return false;
+    c.passar(200); if (c.rede.temFalhaNova() || !c.rede.propriaAberta()) return false;
+    c.mundo.ar[0].senha = "nova-senha"; c.passar(120); return c.em("Casa") && c.rede.falha().isEmpty();`,
+  'se a rede cai, abre o Wi-Fi próprio; quando volta, entra e fecha o próprio': `c.mundo.ar[1].ligado = false; c.passar(20); if (!c.rede.propriaAberta() || c.rede.dentro()) return false;
+    c.mundo.ar[1].ligado = true; c.passar(50); if (!c.em("Celular") || !c.rede.propriaAberta()) return false;
+    c.passar(70); return c.em("Celular") && !c.rede.propriaAberta();`,
+  'sem senha do site, sai de toda rede e só abre a própria': `c.passar(60, true); if (!c.rede.foraDeOutraRede() || c.mundo.conectado || !c.rede.propriaAberta()) return false;
+    c.passar(20); return c.em("Celular") && !c.rede.foraDeOutraRede();`,
+};
+
+const provisoria = fs.mkdtempSync(path.join(os.tmpdir(), 'ron-rede-'));
+function compilar(corpo) {
+  const arquivo = path.join(provisoria, 'teste.cpp');
+  fs.writeFileSync(arquivo, `${BASE}\nconstexpr bool caso() { Cena c; ${corpo} }\nstatic_assert(caso());\n`);
+  const r = spawnSync(compilador, ['-std=gnu++2a', '-fimplicit-constexpr', '-fsyntax-only', '-fconstexpr-ops-limit=400000000', '-fconstexpr-loop-limit=2000000', '-I', PASTA, '-I', __dirname, arquivo], { encoding: 'utf8' });
+  return r.status === 0 ? '' : (r.stderr || String(r.error)).slice(0, 1500);
+}
+let falhas = 0;
+for (const [nome, corpo] of Object.entries(CASOS)) {
+  const erro = compilar(corpo);
+  console.log(`${erro ? 'FALHOU' : 'ok    '} - rede: ${nome}${erro ? '\n' + erro : ''}`);
+  if (erro) falhas++;
+}
+const erro = compilar('return c.em("Casa");');
+if (!/static assertion failed/.test(erro)) { console.log('FALHOU - o teste não acusou um resultado errado de propósito\n' + erro); falhas++; }
+fs.rmSync(provisoria, { recursive: true, force: true });
+console.log(falhas ? `\n${falhas} teste(s) falharam.` : '\nTodos os testes passaram.');
+process.exit(falhas ? 1 : 0);

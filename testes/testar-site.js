@@ -109,7 +109,7 @@ for (const tema of TEMAS) {
   const r2 = naRede.criar({ guarda, buscar: async (...ida) => { idas.push(ida); if (proxima instanceof Error) throw proxima; return proxima; } });
   await r2.entrar('segredo & 1');
   await r2.comando('brilho', 50);
-  conferir(idas[0][0] === '/api/entrar' && String(idas[0][1].body) === 'senha=segredo+%26+1' && idas[1][1].headers['X-Ron-Chave'] === 'abc' && String(idas[1][1].body) === 'nome=brilho&valor=50', 'rede: entra com a senha e usa a chave nos comandos');
+  conferir(idas[0][0] === '/api/entrar' && String(idas[0][1].body) === 'senha=segredo+%26+1' && idas[0][1].headers['X-Ron-Pagina'] === '1' && idas[1][1].headers['X-Ron-Chave'] === 'abc' && String(idas[1][1].body) === 'nome=brilho&valor=50', 'rede: entra com a senha e usa a chave nos comandos');
   let pediuEntrada = 0;
   const p2 = pedidos.criar({ aoReceber: () => {}, aoAvisar: (a) => { aviso = a; }, aoPrecisarEntrar: () => pediuEntrada++ });
   aviso = ''; proxima = { ok: false, status: 401, json: async () => ({ erro: 'Entre.' }) }; await p2.consulta(r2.estado);

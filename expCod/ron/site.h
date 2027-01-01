@@ -16,8 +16,8 @@ class Site {
   Site(Acesso &a, Rede &r, PontesDoSite p) : acesso_(a), rede_(r), pontes_(p) {}
 
   void iniciar() {
-    static const char *cabecalhos[] = {"X-Ron-Chave"};
-    web_.collectHeaders(cabecalhos, 1);
+    static const char *cabecalhos[] = {"X-Ron-Chave", "X-Ron-Pagina"};
+    web_.collectHeaders(cabecalhos, 2);
     web_.on("/", HTTP_GET, [this] {
       web_.sendHeader("Content-Encoding", "gzip");
       web_.sendHeader("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
@@ -78,6 +78,8 @@ class Site {
 
   // Recusa pedidos feitos por outro nome: impede que um site de fora se passe pela página do Ron.
   bool aqui() {
+    // Um formulário de outro site não consegue mandar este cabeçalho.
+    if (web_.header("X-Ron-Pagina") != "1") { erro(403, "Use a página do Ron."); return false; }
     String h = web_.hostHeader();
     const int porta = h.indexOf(':');
     if (porta >= 0) h = h.substring(0, porta);
@@ -92,8 +94,7 @@ class Site {
     erro(401, "Entre com a senha do Ron.");
     return false;
   }
-  // A primeira senha só é criada pelo Wi-Fi próprio, cuja senha aparece na telinha: prova que a pessoa está com o Ron.
-  bool podeCriar() { return !acesso_.falhou() && !acesso_.temSenha() && rede_.propriaAberta() && web_.client().localIP() == WiFi.softAPIP(); }
+  bool podeCriar() { return podeCriarSenha(acesso_.falhou(), acesso_.temSenha(), rede_.propriaAberta(), rede_.foraDeOutraRede(), web_.client().localIP() == WiFi.softAPIP()); }
 
   bool liberado() {
     const uint32_t espera = acesso_.espera();
@@ -118,11 +119,12 @@ class Site {
       erro(403, "Para criar a senha, entre no Wi-Fi que o Ron mostra na telinha.");
       return;
     }
+    delay(1);  // cada conta da senha ocupa o processador; entre duas, dá a vez às outras tarefas
     if (acesso_.criar(nova.c_str())) darChave();
     else erro(500, "Não consegui guardar a senha.");
   }
   String redes() {
-    String s = "{\"dentro\":" + (rede_.dentro() ? texto(WiFi.SSID()) : String("null")) + ",\"endereco\":" + (rede_.dentro() ? texto(WiFi.localIP().toString()) : String("null")) + ",\"guardadas\":[";
+    String s = "{\"dentro\":" + (rede_.dentro() ? texto(WiFi.SSID()) : String("null")) + ",\"endereco\":" + (rede_.dentro() ? texto(WiFi.localIP().toString()) : String("null")) + ",\"tentando\":" + sim(rede_.tentando()) + ",\"falha\":" + texto(rede_.falha()) + ",\"guardadas\":[";
     bool primeira = true;
     for (size_t i = 0; i < MAXIMO_DE_REDES; i++) {
       if (rede_.nome(i).isEmpty()) continue;

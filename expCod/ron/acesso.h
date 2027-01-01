@@ -48,14 +48,13 @@ class Acesso {
     return true;
   }
 
-  bool apagar() {
+  // Apaga só na memória guardada; quem chama religa a placa em seguida.
+  static bool apagar() {
     Preferences p;
     const bool certo = p.begin("acesso", false) && p.clear();
     p.end();
-    if (!certo) { Serial.println("ERRO: não consegui apagar a senha do site."); return false; }
-    temSenha_ = false;
-    memset(chaves_, 0, sizeof(chaves_));
-    return true;
+    if (!certo) Serial.println("ERRO: não consegui apagar a senha do site.");
+    return certo;
   }
 
   // A chave que o celular guarda para não pedir a senha toda vez. Ficam as 4 mais novas.

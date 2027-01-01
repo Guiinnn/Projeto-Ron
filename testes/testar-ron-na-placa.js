@@ -36,6 +36,12 @@ conferir(total <= 400000, `os desenhos cabem na placa (${total} bytes)`);
 const enumAnimacoes = ler('tema.h').match(/enum class Animacao[^{]*\{([^}]*)\}/)[1].split(',').map((n) => n.trim().toLowerCase());
 conferir(enumAnimacoes.join() === ANIMACOES.map((a) => a.nome).join(), 'as animações estão na mesma ordem no gerador e no programa');
 
+// ---------- Endereços do site: sem chave, só os três que servem para entrar
+const rotas = [...ler('site.h').matchAll(/web_\.on\("(\/api\/\w+)", HTTP_(\w+), \[this\] \{\s*(.*)/g)];
+const abertas = rotas.filter((r) => !/^if \(!?autorizado\(\)\)/.test(r[3]));
+conferir(rotas.length === 8 && abertas.map((r) => r[1]).join() === '/api/situacao,/api/entrar,/api/senha' && abertas.every((r) => r[3].startsWith('if (aqui())')),
+  `site: todo endereço que mexe no Ron exige a chave (${rotas.length} endereços)`);
+
 // ---------- Código C++
 function acharCompilador() {
   const raiz = path.join(process.env.LOCALAPPDATA || '', 'Arduino15/packages/esp32/tools/esp-x32');
@@ -137,6 +143,20 @@ const PROVAS = {
     static_assert(!senhaDoSiteValida("1234567") && senhaDoSiteValida("12345678") && !senhaDoSiteValida("") && senhaDeRedeValida("") && !senhaDeRedeValida("1234567") && senhaDeRedeValida(S63));
     static_assert(!nomeDeRedeValido("") && nomeDeRedeValido("a") && !nomeDeRedeValido(S63));
     constexpr uint8_t a[] = {1, 2}, b[] = {1, 3}; static_assert(iguaisSemPressa(a, a, 2) && !iguaisSemPressa(a, b, 2));`,
+  'a primeira senha só nasce pelo Wi-Fi próprio, com o Ron fora de outra rede': `
+    static_assert(podeCriarSenha(false, false, true, true, true));
+    static_assert(!podeCriarSenha(true, false, true, true, true) && !podeCriarSenha(false, true, true, true, true) && !podeCriarSenha(false, false, false, true, true)
+      && !podeCriarSenha(false, false, true, false, true) && !podeCriarSenha(false, false, true, true, false));`,
+  'uma rede com senha errada não impede de tentar a próxima': `
+    constexpr bool rodada() {
+      Escolha<6> e; e.comecarBusca(); e.vi(0, -40); e.vi(1, -70); e.vi(-1, -10); e.vi(1, -90);
+      if (e.melhor(-1) != 0 || e.melhor(1) != 1 || e.melhor(5) != 0) return false;
+      e.falhou(0); e.comecarBusca(); e.vi(0, -40); e.vi(1, -70);
+      if (e.melhor(0) != 1) return false;
+      e.falhou(1); if (e.melhor(-1) != -1) return false;
+      e.novaRodada(); return e.melhor(-1) == 0;
+    }
+    static_assert(rodada());`,
   'recusa desenhos que não preencham a tela exata': `${TEMA_FALSO}
     static_assert(abre(indice, 0) && !abre(indice, 1) && !abre(indice, 3) && !abre(soCurta, 0) && !abre(foraDaLista, 0));
     static_assert(abreCom(posicoes, 0) && !abreCom(passaDoFim, 1) && !abreCom(impar, 0));`,

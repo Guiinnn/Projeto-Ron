@@ -29,39 +29,52 @@ class Rede {
       if (!p.putString("propria", senhaPropria_)) Serial.println("ERRO: não consegui guardar a senha do Wi-Fi próprio.");
     }
     p.end();
-    procurar();
   }
 
-  // manterPropria: enquanto não houver senha do site, o Wi-Fi próprio fica aberto para criá-la.
-  void atualizar(bool manterPropria) {
+  // soPropria: enquanto não houver senha do site, o Ron fica fora das outras redes e só abre a dele.
+  void atualizar(bool soPropria) {
     const uint32_t agora = millis();
-    const bool dentro = WiFi.status() == WL_CONNECTED;
-    if (manterPropria && !propriaAberta_) abrirPropria();
-    if (fase_ == Fase::Procurando) {
+    if (soPropria) {
+      if (fase_ != Fase::Parado) { WiFi.scanDelete(); WiFi.disconnect(); fase_ = Fase::Parado; }
+      if (!propriaAberta_) abrirPropria();
+      return;
+    }
+    const bool conectado = WiFi.status() == WL_CONNECTED;
+    if (fase_ == Fase::Parado) {
+      procurar();
+    } else if (fase_ == Fase::Procurando) {
       const int achadas = WiFi.scanComplete();
-      if (achadas == WIFI_SCAN_RUNNING) return;
-      escolher(achadas);
+      if (achadas != WIFI_SCAN_RUNNING) escolher(achadas);
     } else if (fase_ == Fase::Entrando) {
-      if (dentro) {
+      if (conectado && WiFi.SSID() == nomes_[tentando_]) {
         fase_ = Fase::Dentro;
         entrouEm_ = agora;
         novidade_ = true;
+        if (falhaDe_ < 0 || falhaDe_ == tentando_) falha_ = "";
+        pedida_ = -1;
+        escolha_.novaRodada();
         if (!MDNS.begin("ron")) Serial.println("ERRO: o nome ron.local não funcionou. Use o endereço em números.");
         Serial.printf("Wi-Fi: dentro da rede, endereço %s\n", WiFi.localIP().toString().c_str());
       } else if (agora - desde_ > 15000) {
-        Serial.println("AVISO: não consegui entrar na rede. Confira a senha dela.");
+        avisarFalha("Não consegui entrar na rede " + nomes_[tentando_] + ". Confira a senha dela.", tentando_);
         WiFi.disconnect();
-        descansar();
+        escolha_.falhou(tentando_);
+        if (pedida_ == tentando_) pedida_ = -1;
+        procurar(pedida_);  // tenta a próxima conhecida
       }
     } else if (fase_ == Fase::Dentro) {
-      if (!dentro) { Serial.println("AVISO: a rede caiu. Procurando de novo."); procurar(); }
+      if (!conectado) { Serial.println("AVISO: a rede caiu. Procurando de novo."); procurar(); }
       // Espera 1 minuto para quem acabou de cadastrar a rede ver o endereço novo.
-      else if (propriaAberta_ && !manterPropria && agora - entrouEm_ > 60000 && WiFi.softAPgetStationNum() == 0) fecharPropria();
-    } else if (agora - desde_ > 30000 && (WiFi.softAPgetStationNum() == 0 || pedida_ >= 0)) procurar();
+      else if (propriaAberta_ && agora - entrouEm_ > 60000 && WiFi.softAPgetStationNum() == 0) fecharPropria();
+    } else if (temGuardada() && agora - desde_ > (clientes() ? 120000u : 30000u)) {
+      // Com um celular no Wi-Fi próprio, procura menos: cada busca pode cortar a conexão dele por um instante.
+      procurar();
+    }
   }
 
   void procurar(int pedida = -1) {
     pedida_ = pedida;
+    if (fase_ == Fase::Entrando) WiFi.disconnect();  // no meio de uma tentativa, a placa não consegue buscar
     fase_ = Fase::Procurando;
     WiFi.scanDelete();
     WiFi.scanNetworks(true);
@@ -72,32 +85,44 @@ class Rede {
     int i = achar(nome);
     if (i < 0) i = achar("");
     if (i < 0 || !escrever(i, nome, senha)) return false;
+    falha_ = "";
+    escolha_.novaRodada();
     procurar(i);
     return true;
   }
   bool esquecer(const String &nome) {
     const int i = achar(nome);
     if (i < 0 || !escrever(i, "", "")) return false;
-    if (dentro() && WiFi.SSID() == nome) { WiFi.disconnect(); procurar(); }
+    if (falhaDe_ == i) falha_ = "";
+    if (pedida_ == i) pedida_ = -1;
+    if (tentando_ == i && (fase_ == Fase::Dentro || fase_ == Fase::Entrando)) { WiFi.disconnect(); procurar(); }
     return true;
   }
 
   bool dentro() const { return fase_ == Fase::Dentro; }
   bool propriaAberta() const { return propriaAberta_; }
   bool temNovidade() { const bool n = novidade_; novidade_ = false; return n; }
+  bool temFalhaNova() { const bool n = falhaNova_; falhaNova_ = false; return n; }
+  const String &falha() const { return falha_; }
+  bool tentando() const { return fase_ == Fase::Procurando || fase_ == Fase::Entrando; }
+  // Sem nenhuma ligação com outra rede, nem começando.
+  bool foraDeOutraRede() const { return fase_ == Fase::Parado && WiFi.status() != WL_CONNECTED; }
   const String &senhaPropria() const { return senhaPropria_; }
   const String &nome(size_t i) const { return nomes_[i]; }
   size_t clientes() const { return propriaAberta_ ? WiFi.softAPgetStationNum() : 0; }
 
  private:
-  enum class Fase : uint8_t { Procurando, Entrando, Dentro, Descansando };
+  enum class Fase : uint8_t { Parado, Procurando, Entrando, Dentro, Descansando };
   String nomes_[MAXIMO_DE_REDES], senhas_[MAXIMO_DE_REDES], senhaPropria_;
-  Fase fase_ = Fase::Descansando;
-  bool propriaAberta_ = false, novidade_ = false;
-  int pedida_ = -1;
+  Fase fase_ = Fase::Parado;
+  Escolha<(int)MAXIMO_DE_REDES> escolha_;
+  String falha_;
+  bool propriaAberta_ = false, novidade_ = false, falhaNova_ = false;
+  int pedida_ = -1, tentando_ = -1, falhaDe_ = -1;
   uint32_t desde_ = 0, entrouEm_ = 0;
 
   static String chave(char tipo, size_t i) { return String(tipo) + String(i); }
+  bool temGuardada() const { for (const String &n : nomes_) if (!n.isEmpty()) return true; return false; }
   int achar(const String &nome) const { for (size_t i = 0; i < MAXIMO_DE_REDES; i++) if (nomes_[i] == nome) return i; return -1; }
   void descansar() { fase_ = Fase::Descansando; desde_ = millis(); pedida_ = -1; if (!propriaAberta_) abrirPropria(); }
 
@@ -117,17 +142,27 @@ class Rede {
     return true;
   }
 
+  // qual: a rede que falhou, ou -1 se não foi culpa de uma delas. O mesmo motivo repetido não vai de novo à telinha.
+  void avisarFalha(const String &motivo, int qual) {
+    if (motivo != falha_) falhaNova_ = true;
+    falha_ = motivo;
+    falhaDe_ = qual;
+    Serial.println("AVISO: " + motivo);
+  }
+
   void escolher(int achadas) {
-    int melhor = -1, forca = -1000;
-    for (int a = 0; a < achadas; a++) {
-      const int i = achar(WiFi.SSID(a));
-      if (i < 0 || WiFi.SSID(a).isEmpty()) continue;
-      const int f = WiFi.RSSI(a) + (i == pedida_ ? 500 : 0);  // a que acabou de ser cadastrada tem a vez
-      if (f > forca) { forca = f; melhor = i; }
-    }
+    if (achadas < 0) avisarFalha("A busca de redes falhou. Vou tentar de novo.", -1);
+    escolha_.comecarBusca();
+    for (int a = 0; a < achadas; a++) if (!WiFi.SSID(a).isEmpty()) escolha_.vi(achar(WiFi.SSID(a)), WiFi.RSSI(a));
     WiFi.scanDelete();
-    if (melhor < 0) { descansar(); return; }
-    WiFi.begin(nomes_[melhor].c_str(), senhas_[melhor].isEmpty() ? nullptr : senhas_[melhor].c_str());
+    if (achadas >= 0 && pedida_ >= 0 && !escolha_.vista(pedida_)) {
+      avisarFalha("Não achei a rede " + nomes_[pedida_] + " por perto. Ela precisa ser de 2,4 GHz.", pedida_);
+      pedida_ = -1;
+    }
+    tentando_ = escolha_.melhor(pedida_);
+    if (tentando_ < 0) { escolha_.novaRodada(); descansar(); return; }
+    WiFi.disconnect();
+    WiFi.begin(nomes_[tentando_].c_str(), senhas_[tentando_].isEmpty() ? nullptr : senhas_[tentando_].c_str());
     fase_ = Fase::Entrando;
     desde_ = millis();
   }

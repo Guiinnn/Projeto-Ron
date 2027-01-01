@@ -33,8 +33,12 @@ var RonAcesso = (function () {
     });
   };
 
-  function mostrarRedes({ dentro, endereco, guardadas }) {
-    $('redeAtual').textContent = dentro ? `Na rede ${dentro}, em ${endereco}` : 'Fora de qualquer rede conhecida';
+  let olhando;
+  function mostrarRedes({ dentro, endereco, guardadas, tentando, falha }) {
+    $('redeErro').textContent = falha;
+    clearTimeout(olhando);
+    if (tentando) olhando = setTimeout(verRedes, 2000); // segue olhando até saber se deu certo
+    $('redeAtual').textContent = tentando ? 'Tentando entrar na rede. O endereço novo aparece na telinha.' : dentro ? `Na rede ${dentro}, em ${endereco}` : 'Fora de qualquer rede conhecida';
     $('redesGuardadas').replaceChildren(...guardadas.map((nome) => {
       const linha = document.createElement('div'), texto = document.createElement('span'), b = document.createElement('button');
       linha.className = 'linha'; texto.className = 'nome'; texto.textContent = nome; b.type = 'button'; b.className = 'pequeno'; b.textContent = 'Esquecer';
@@ -47,14 +51,12 @@ var RonAcesso = (function () {
     }));
   }
   async function verRedes() {
-    $('redeErro').textContent = '';
     try { mostrarRedes(await ron.redes()); } catch (erro) { console.error(erro); $('redeErro').textContent = erro.message; }
   }
   $('formRede').onsubmit = (e) => {
     e.preventDefault();
     enviar(e.target, 'redeErro', async () => {
       mostrarRedes(await ron.guardarRede($('redeNome').value, $('redeSenha').value));
-      $('redeAtual').textContent = 'Guardada. O endereço novo aparece na telinha.';
     });
   };
   $('formSenha').onsubmit = (e) => {

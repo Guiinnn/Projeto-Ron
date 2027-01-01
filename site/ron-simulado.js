@@ -9,7 +9,7 @@
   function criar(relogio = () => performance.now() / 1000) {
     const guardado = { tema: 'sem-boca', brilho: 80, minutosAcordado: 5, minutosCochilo: 1 };
     const guardadas = ['Casa (exemplo)', 'iPhone (exemplo)'];
-    const redes = () => ({ dentro: guardadas[0] || null, endereco: guardadas.length ? '192.168.0.20' : null, guardadas: [...guardadas] });
+    const redes = () => ({ dentro: guardadas[0] || null, endereco: guardadas.length ? '192.168.0.20' : null, tentando: false, falha: '', guardadas: [...guardadas] });
     let adiantado = 0, semResposta = false;
     let modo, expressao, inicio, fim, ultimoComando;
     const agora = () => relogio() + adiantado;
