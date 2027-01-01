@@ -39,7 +39,7 @@ conferir(enumAnimacoes.join() === ANIMACOES.map((a) => a.nome).join(), 'as anima
 // ---------- Endereços do site: sem chave, só os três que servem para entrar
 const rotas = [...ler('site.h').matchAll(/web_\.on\("(\/api\/\w+)", HTTP_(\w+), \[this\] \{\s*(.*)/g)];
 const abertas = rotas.filter((r) => !/^if \(!?autorizado\(\)\)/.test(r[3]));
-conferir(rotas.length === 8 && abertas.map((r) => r[1]).join() === '/api/situacao,/api/entrar,/api/senha' && abertas.every((r) => r[3].startsWith('if (aqui())')),
+conferir(rotas.length === 9 && abertas.map((r) => r[1]).join() === '/api/situacao,/api/entrar,/api/senha' && abertas.every((r) => r[3].startsWith('if (aqui())')),
   `site: todo endereço que mexe no Ron exige a chave (${rotas.length} endereços)`);
 
 // ---------- Código C++
@@ -143,6 +143,9 @@ const PROVAS = {
     static_assert(!senhaDoSiteValida("1234567") && senhaDoSiteValida("12345678") && !senhaDoSiteValida("") && senhaDeRedeValida("") && !senhaDeRedeValida("1234567") && senhaDeRedeValida(S63));
     static_assert(!nomeDeRedeValido("") && nomeDeRedeValido("a") && !nomeDeRedeValido(S63));
     constexpr uint8_t a[] = {1, 2}, b[] = {1, 3}; static_assert(iguaisSemPressa(a, a, 2) && !iguaisSemPressa(a, b, 2));`,
+  'só mostra nomes de rede em UTF-8 correto': `
+    static_assert(utf8Certo("") && utf8Certo("Casa 2,4") && utf8Certo("Jos\\xc3\\xa9") && utf8Certo("\\xe2\\x80\\x99") && utf8Certo("\\xf0\\x9f\\x93\\xb6"));
+    static_assert(!utf8Certo("\\xe9") && !utf8Certo("a\\xc3") && !utf8Certo("\\xc0\\x80") && !utf8Certo("\\xe0\\x80\\x80") && !utf8Certo("\\xed\\xa0\\x80") && !utf8Certo("\\xf4\\x90\\x80\\x80") && !utf8Certo("\\xff"));`,
   'a primeira senha só nasce pelo Wi-Fi próprio, com o Ron fora de outra rede': `
     static_assert(podeCriarSenha(false, false, true, true, true));
     static_assert(!podeCriarSenha(true, false, true, true, true) && !podeCriarSenha(false, true, true, true, true) && !podeCriarSenha(false, false, false, true, true)

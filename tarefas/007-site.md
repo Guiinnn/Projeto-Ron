@@ -31,6 +31,8 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 
 ### Wi-Fi
 - Guarda várias redes e entra na que encontrar.
+- No cadastro, a página mostra as redes que o Ron encontrou: o usuário toca na dele e digita só a senha. Para rede escondida, ainda dá para digitar o nome. Pedido em 2027-01-01.
+- Um cadastro que se perde precisa ser avisado, e os avisos ficam sempre na parte visível da aba (erros 12 e 13).
 - Sem rede conhecida, cria um Wi-Fi próprio, com senha, para o usuário cadastrar outra.
 - Sem Wi-Fi, os olhos continuam funcionando, com o último tema, e a busca não trava a animação.
 - Redes com tela de login, como as de hotel, ficam de fora: nelas, usa-se a internet compartilhada do celular.

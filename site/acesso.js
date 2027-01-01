@@ -18,11 +18,17 @@ var RonAcesso = (function () {
       $('formEntrada').hidden = !s.temSenha && !criando;
     } catch (erro) { $('entradaErro').textContent = erro.message; aberta = false; }
   }
+  // As abas podem ser mais altas que o espaço delas: o aviso precisa ser trazido para a parte visível.
+  function avisar(lugar, texto) {
+    if ($(lugar).textContent === texto) return;
+    $(lugar).textContent = texto;
+    if (texto) $(lugar).scrollIntoView({ block: 'nearest' });
+  }
   // Roda uma ação do formulário com o botão travado, e mostra o erro ao lado dele.
   async function enviar(form, lugarDoErro, acao) {
     const botao = form.querySelector('[type=submit]');
-    botao.disabled = true; $(lugarDoErro).textContent = '';
-    try { await acao(); form.reset(); } catch (erro) { console.error(erro); $(lugarDoErro).textContent = erro.message; } finally { botao.disabled = false; }
+    botao.disabled = true; avisar(lugarDoErro, '');
+    try { await acao(); form.reset(); } catch (erro) { console.error(erro); avisar(lugarDoErro, erro.message); } finally { botao.disabled = false; }
   }
   $('formEntrada').onsubmit = (e) => {
     e.preventDefault();
@@ -30,42 +36,103 @@ var RonAcesso = (function () {
       const senha = $('entradaSenha').value;
       await (criando ? ron.criarSenha(senha) : ron.entrar(senha));
       aberta = false; $('entrada').hidden = true; $('controles').hidden = false;
+      if (!$('painel-wifi').hidden) redes.ver(); // um cadastro pode ter se perdido com a entrada vencida
     });
   };
 
-  function mostrarRedes({ dentro, endereco, guardadas, tentando, falha }) {
-    $('redeErro').textContent = falha;
-    $('redeAtual').textContent = tentando ? 'Tentando entrar na rede. O endereço novo aparece na telinha.' : dentro ? `Na rede ${dentro}, em ${endereco}` : 'Fora de qualquer rede conhecida';
-    $('redesGuardadas').replaceChildren(...guardadas.map((nome) => {
-      const linha = document.createElement('div'), texto = document.createElement('span'), b = document.createElement('button');
-      linha.className = 'linha'; texto.className = 'nome'; texto.textContent = nome; b.type = 'button'; b.className = 'pequeno'; b.textContent = 'Esquecer';
+  // ---------- Redes
+  const cadastro = RonPedidos.conferirCadastro();
+  let escolhida = null, desenhadas = '', recusa = ''; // recusa: fica na tela até a próxima ação, mesmo que uma consulta dê certo
+  const avisarRede = (texto) => avisar('redeErro', texto);
+  const limparAviso = () => { recusa = ''; avisarRede(''); };
+  // rede: uma da lista, ou null para digitar o nome.
+  function abrirCadastro(rede) {
+    escolhida = rede;
+    cadastro.desistir(); limparAviso();
+    $('formRede').reset();
+    $('redeEscolhida').textContent = rede ? rede.nome : 'Rede que não está na lista';
+    $('redeNome').hidden = $('redeNome').disabled = !!rede;
+    $('redeSenha').hidden = $('redeSenha').disabled = !!rede && rede.aberta;
+    $('redeSenha').required = !!rede && !rede.aberta;
+    $('redesLista').hidden = true; $('formRede').hidden = false;
+  }
+  function fecharCadastro() {
+    cadastro.desistir(); $('formRede').reset();
+    $('formRede').hidden = true; $('redesLista').hidden = false;
+  }
+  $('redeOutra').onclick = () => abrirCadastro(null);
+  $('redeVoltar').onclick = () => { limparAviso(); fecharCadastro(); };
+  $('redeProcurar').onclick = async () => {
+    limparAviso();
+    try { redes.receber(await RonPedidos.comLimite(ron.procurarRedes(), 5000)); } catch (erro) { falhouPedido(erro); }
+  };
+  function falhouPedido(erro) {
+    console.error(erro);
+    if (erro.precisaEntrar) abrir(); else { recusa = erro.message; avisarRede(recusa); }
+  }
+
+  const criar = (tag, classe, texto) => { const e = document.createElement(tag); e.className = classe; e.textContent = texto; if (tag === 'button') e.type = 'button'; return e; };
+  const sinal = (forca) => (forca >= -60 ? 'sinal forte' : forca >= -75 ? 'sinal médio' : 'sinal fraco');
+  function desenharListas(perto, guardadas) {
+    // Redesenhar sem mudança faria perder o toque de quem está escolhendo.
+    const agora = JSON.stringify([perto, guardadas]);
+    if (agora === desenhadas) return;
+    desenhadas = agora;
+    $('redesPerto').replaceChildren(...[...perto].sort((a, b) => b.forca - a.forca).map((rede) => {
+      const b = criar('button', 'rede', '');
+      b.append(criar('span', 'nome', rede.nome), criar('small', '', (rede.aberta ? 'sem senha, ' : '') + sinal(rede.forca)));
+      b.onclick = () => abrirCadastro(rede);
+      return b;
+    }));
+    $('redesGuardadas').replaceChildren(...(guardadas.length ? [criar('p', 'nota', 'Redes guardadas')] : []), ...guardadas.map((nome) => {
+      const linha = criar('div', 'linha', ''), b = criar('button', 'pequeno', 'Esquecer');
       b.onclick = async () => {
         if (!confirm(`Esquecer a rede ${nome}?`)) return;
-        try { redes.receber(await ron.esquecerRede(nome)); } catch (erro) { console.error(erro); $('redeErro').textContent = erro.message; }
+        try { redes.receber(await ron.esquecerRede(nome)); } catch (erro) { falhouPedido(erro); }
       };
-      linha.append(texto, b);
+      linha.append(criar('span', 'nome', nome), b);
       return linha;
     }));
+  }
+  function mostrarRedes(situacao) {
+    const { dentro, endereco, guardadas, tentando, falha, procurando, buscaFalhou, perto } = situacao;
+    const { chegou, aviso } = cadastro.conferir(situacao);
+    if (chegou) fecharCadastro();
+    avisarRede(aviso || recusa || falha);
+    $('redeAtual').textContent = tentando && guardadas.length ? 'Tentando entrar na rede. O endereço novo aparece na telinha.' : dentro ? `Na rede ${dentro}, em ${endereco}` : 'Fora de qualquer rede conhecida';
+    $('redesTitulo').textContent = procurando ? 'Procurando redes' : buscaFalhou ? 'A busca falhou. Tente de novo.' : perto.length ? 'Redes por perto' : 'Nenhuma rede encontrada';
+    $('redeProcurar').disabled = procurando;
+    desenharListas(perto, guardadas);
   }
   const redes = RonPedidos.acompanhar({
     consultar: () => ron.redes(),
     aoMostrar: mostrarRedes,
     aoPrecisarEntrar: abrir,
     aoFalhar: (erro, continua) => {
+      $('redeProcurar').disabled = false;
       $('redeAtual').textContent = continua ? 'O Ron está trocando de rede. Esperando ele voltar.' : 'Não sei em que rede o Ron está.';
-      $('redeErro').textContent = erro.respondeu ? erro.message : continua ? '' : 'Sem resposta do Ron. Veja na telinha onde ele está e entre na mesma rede.';
+      const duvida = cadastro.esperando() ? ' Não sei se o cadastro chegou.' : '';
+      avisarRede(erro.respondeu ? erro.message : continua ? '' : `Sem resposta do Ron.${duvida} Veja na telinha onde ele está e entre na mesma rede.`);
     },
   });
   $('formRede').onsubmit = (e) => {
     e.preventDefault();
     enviar(e.target, 'redeErro', async () => {
-      try { redes.receber(await ron.guardarRede($('redeNome').value, $('redeSenha').value)); }
-      catch (erro) { if (!erro.respondeu) redes.insistir(); throw erro; }
+      const nome = escolhida ? escolhida.nome : $('redeNome').value, numero = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      cadastro.desistir(); recusa = '';
+      try {
+        const resposta = await RonPedidos.comLimite(ron.guardarRede(nome, $('redeSenha').value, numero), 10000);
+        fecharCadastro(); redes.receber(resposta);
+      } catch (erro) {
+        if (!erro.respondeu || erro.precisaEntrar) cadastro.semResposta(nome, numero);
+        if (erro.precisaEntrar) abrir(); else if (!erro.respondeu) redes.insistir(); else recusa = erro.message;
+        throw erro;
+      }
     });
   };
   $('formSenha').onsubmit = (e) => {
     e.preventDefault();
-    enviar(e.target, 'senhaErro', async () => { await ron.trocarSenha($('senhaAtual').value, $('senhaNova').value); $('senhaErro').textContent = 'Senha trocada.'; });
+    enviar(e.target, 'senhaErro', async () => { await ron.trocarSenha($('senhaAtual').value, $('senhaNova').value); avisar('senhaErro', 'Senha trocada.'); });
   };
   return { abrir, verRedes: redes.ver };
 })();

@@ -7,8 +7,10 @@
 #include <esp_random.h>
 #include "regras.h"
 
-const size_t MAXIMO_DE_REDES = 6;
+const size_t MAXIMO_DE_REDES = 6, MAXIMO_POR_PERTO = 12;
 const char NOME_PROPRIO[] = "Ron";
+
+struct RedePorPerto { String nome; int forca = 0; bool aberta = false; };
 
 class Rede {
  public:
@@ -35,9 +37,17 @@ class Rede {
   void atualizar(bool soPropria) {
     const uint32_t agora = millis();
     if (soPropria) {
+      querOlhar_ = olhando_ = false;
       if (fase_ != Fase::Parado) { WiFi.scanDelete(); WiFi.disconnect(); fase_ = Fase::Parado; }
       if (!propriaAberta_) abrirPropria();
       return;
+    }
+    if (olhando_) {
+      const int achadas = WiFi.scanComplete();
+      if (achadas != WIFI_SCAN_RUNNING) { anotar(achadas); WiFi.scanDelete(); }
+    } else if (querOlhar_ && (fase_ == Fase::Dentro || fase_ == Fase::Descansando)) {
+      olhando_ = true;
+      comecarBusca();
     }
     const bool conectado = WiFi.status() == WL_CONNECTED;
     if (fase_ == Fase::Parado) {
@@ -77,9 +87,11 @@ class Rede {
     pedida_ = pedida;
     if (fase_ == Fase::Entrando) WiFi.disconnect();  // no meio de uma tentativa, a placa não consegue buscar
     fase_ = Fase::Procurando;
-    WiFi.scanDelete();
-    WiFi.scanNetworks(true);
+    olhando_ = false;
+    comecarBusca();
   }
+  // Só atualiza a lista de redes por perto, sem sair da rede atual. No meio de uma tentativa, espera ela acabar.
+  void olhar() { querOlhar_ = true; }
 
   // Devolve false se não couber ou não der para guardar.
   bool guardar(const String &nome, const String &senha) {
@@ -107,6 +119,10 @@ class Rede {
   bool temFalhaNova() { const bool n = falhaNova_; falhaNova_ = false; return n; }
   const String &falha() const { return falha_; }
   bool tentando() const { return fase_ == Fase::Procurando || fase_ == Fase::Entrando; }
+  bool procurando() const { return querOlhar_ || fase_ == Fase::Procurando; }
+  bool buscaFalhou() const { return buscaFalhou_; }
+  size_t quantasPorPerto() const { return quantasPorPerto_; }
+  const RedePorPerto &porPerto(size_t i) const { return porPerto_[i]; }
   // Sem nenhuma ligação com outra rede, nem começando.
   bool foraDeOutraRede() const { return fase_ == Fase::Parado && WiFi.status() != WL_CONNECTED; }
   const String &senhaPropria() const { return senhaPropria_; }
@@ -119,6 +135,9 @@ class Rede {
   Fase fase_ = Fase::Parado;
   Escolha<(int)MAXIMO_DE_REDES> escolha_;
   String falha_;
+  RedePorPerto porPerto_[MAXIMO_POR_PERTO];
+  size_t quantasPorPerto_ = 0;
+  bool querOlhar_ = false, olhando_ = false, buscaFalhou_ = false;
   bool avisada_[MAXIMO_DE_REDES + 1] = {};
   bool propriaAberta_ = false, novidade_ = false, falhaNova_ = false;
   int pedida_ = -1, tentando_ = -1, falhaDe_ = -1;
@@ -153,7 +172,37 @@ class Rede {
     Serial.println("AVISO: " + motivo);
   }
 
+  // Uma busca que já está correndo serve: começar outra por cima dela falharia.
+  void comecarBusca() {
+    if (WiFi.scanComplete() == WIFI_SCAN_RUNNING) return;
+    WiFi.scanDelete();
+    WiFi.scanNetworks(true);
+  }
+
+  // Guarda as redes encontradas, para a página mostrar. Se não couberem todas, ficam as mais fortes.
+  void anotar(int achadas) {
+    querOlhar_ = olhando_ = false;
+    buscaFalhou_ = achadas < 0;
+    if (buscaFalhou_) { Serial.println("ERRO: a busca de redes falhou."); return; }
+    quantasPorPerto_ = 0;
+    for (int a = 0; a < achadas; a++) {
+      const String nome = WiFi.SSID(a);
+      const int forca = WiFi.RSSI(a);
+      if (nome.isEmpty() || !utf8Certo(nome.c_str())) continue;
+      size_t lugar = 0, fraca = 0;
+      while (lugar < quantasPorPerto_ && !(porPerto_[lugar].nome == nome)) { if (porPerto_[lugar].forca < porPerto_[fraca].forca) fraca = lugar; lugar++; }
+      if (lugar < quantasPorPerto_) { if (porPerto_[lugar].forca >= forca) continue; }  // a mesma rede, em outro aparelho
+      else if (lugar < MAXIMO_POR_PERTO) quantasPorPerto_++;
+      else if (porPerto_[fraca].forca < forca) lugar = fraca;
+      else continue;
+      porPerto_[lugar].nome = nome;
+      porPerto_[lugar].forca = forca;
+      porPerto_[lugar].aberta = WiFi.encryptionType(a) == WIFI_AUTH_OPEN;
+    }
+  }
+
   void escolher(int achadas) {
+    anotar(achadas);
     if (achadas < 0) avisarFalha("A busca de redes falhou. Vou tentar de novo.", -1);
     escolha_.comecarBusca();
     for (int a = 0; a < achadas; a++) if (!WiFi.SSID(a).isEmpty()) escolha_.vi(achar(WiFi.SSID(a)), WiFi.RSSI(a));
@@ -163,7 +212,7 @@ class Rede {
       pedida_ = -1;
     }
     tentando_ = escolha_.melhor(pedida_);
-    if (tentando_ < 0) { escolha_.novaRodada(); descansar(); return; }
+    if (tentando_ < 0) { Serial.printf("Wi-Fi: busca terminada (%d), nenhuma rede guardada para tentar.\n", achadas); escolha_.novaRodada(); descansar(); return; }
     WiFi.disconnect();
     WiFi.begin(nomes_[tentando_].c_str(), senhas_[tentando_].isEmpty() ? nullptr : senhas_[tentando_].c_str());
     fase_ = Fase::Entrando;

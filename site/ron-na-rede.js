@@ -24,7 +24,8 @@
       criarSenha: (nova) => receberChave(pedir('senha', { nova })),
       trocarSenha: (atual, nova) => receberChave(pedir('senha', { atual, nova })),
       redes: () => pedir('redes'),
-      guardarRede: (nome, senha) => pedir('redes', { nome, senha }),
+      guardarRede: (nome, senha, numero) => pedir('redes', { nome, senha, pedido: numero }),
+      procurarRedes: () => pedir('procurar', {}),
       esquecerRede: (nome) => pedir('esquecer', { nome }),
     };
   }

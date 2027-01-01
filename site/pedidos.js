@@ -25,19 +25,37 @@
         const continua = relogio() < ate;
         aoFalhar(erro, continua);
         if (continua) proxima = setTimeout(ver, pausa);
+        else ate = -Infinity; // desistiu: a próxima tentativa ganha um prazo inteiro
       }
     }
     function receber(redes) {
       vez++; // uma consulta mais antiga, ainda a caminho, já não vale
       clearTimeout(proxima);
-      if (!redes.tentando) ate = -Infinity;
+      const ocupado = redes.tentando || redes.procurando;
+      if (!ocupado) ate = -Infinity;
       else if (ate === -Infinity) ate = relogio() + prazo;
       aoMostrar(redes);
-      if (redes.tentando) proxima = setTimeout(ver, pausa);
+      if (ocupado) proxima = setTimeout(ver, pausa);
     }
     // Para quando o pedido de cadastro ficou sem resposta: o Ron pode tê-lo recebido.
-    function insistir() { ate = relogio() + prazo; clearTimeout(proxima); proxima = setTimeout(ver, pausa); }
+    function insistir() { vez++; ate = relogio() + prazo; clearTimeout(proxima); proxima = setTimeout(ver, pausa); }
     return { ver, receber, insistir };
+  }
+
+  // Um cadastro de rede sem resposta pode ter chegado ou não. Cada um leva um número, que o Ron devolve se o recebeu.
+  function conferirCadastro() {
+    let esperado = null;
+    return {
+      semResposta(nome, numero) { esperado = { nome, numero }; },
+      desistir() { esperado = null; },
+      esperando: () => esperado !== null,
+      // Devolve se acabou de confirmar a chegada e o aviso a mostrar.
+      conferir({ cadastro, guardadas }) {
+        if (!esperado) return { chegou: false, aviso: '' };
+        if (cadastro === esperado.numero) { esperado = null; return { chegou: true, aviso: '' }; }
+        return { chegou: false, aviso: guardadas.includes(esperado.nome) ? 'Não consegui confirmar a senha nova desta rede. Toque em Guardar rede de novo.' : 'O cadastro não chegou ao Ron. Toque em Guardar rede de novo.' };
+      },
+    };
   }
 
   function criar({ aoReceber, aoAvisar, aoPrecisarEntrar = () => {}, limite = LIMITE, avisoFica = AVISO_FICA, relogio = () => performance.now() }) {
@@ -69,6 +87,6 @@
       consulta: (acao) => (emAndamento ? Promise.resolve() : pedir(acao, false)),
     };
   }
-  const api = { criar, acompanhar };
+  const api = { criar, acompanhar, conferirCadastro, comLimite };
   if (typeof module !== 'undefined') module.exports = api; else raiz.RonPedidos = api;
 })(this);

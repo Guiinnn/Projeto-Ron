@@ -39,7 +39,15 @@ class Site {
       const String nome = web_.arg("nome"), senha = web_.arg("senha");
       if (!nomeDeRedeValido(nome.c_str()) || !senhaDeRedeValida(senha.c_str())) erro(400, "Confira o nome da rede e a senha, que tem de 8 a 63 letras.");
       else if (!rede_.guardar(nome, senha)) erro(500, "Não consegui guardar. Cabem 6 redes: esqueça uma e tente de novo.");
-      else enviar(200, redes());
+      else {
+        ultimoCadastro_ = web_.arg("pedido").substring(0, 32);
+        enviar(200, redes());
+      }
+    });
+    web_.on("/api/procurar", HTTP_POST, [this] {
+      if (!autorizado()) return;
+      rede_.olhar();
+      enviar(200, redes());
     });
     web_.on("/api/esquecer", HTTP_POST, [this] {
       if (!autorizado()) return;
@@ -57,6 +65,7 @@ class Site {
   Acesso &acesso_;
   Rede &rede_;
   PontesDoSite pontes_;
+  String ultimoCadastro_;  // o número que a página deu ao último cadastro: assim ela sabe se ele chegou
 
   static const char *sim(bool v) { return v ? "true" : "false"; }
   static String texto(const String &t) {
@@ -131,6 +140,12 @@ class Site {
       if (!primeira) s += ',';
       primeira = false;
       s += texto(rede_.nome(i));
+    }
+    s += String("],\"cadastro\":") + texto(ultimoCadastro_) + ",\"procurando\":" + sim(rede_.procurando()) + ",\"buscaFalhou\":" + sim(rede_.buscaFalhou()) + ",\"perto\":[";
+    for (size_t i = 0; i < rede_.quantasPorPerto(); i++) {
+      const RedePorPerto &r = rede_.porPerto(i);
+      if (i) s += ',';
+      s += "{\"nome\":" + texto(r.nome) + ",\"forca\":" + String(r.forca) + ",\"aberta\":" + sim(r.aberta) + "}";
     }
     return s + "]}";
   }

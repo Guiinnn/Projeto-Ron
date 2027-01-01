@@ -46,6 +46,21 @@ const CASOS = {
   'se a rede cai, abre o Wi-Fi próprio; quando volta, entra e fecha o próprio': `c.mundo.ar[1].ligado = false; c.passar(20); if (!c.rede.propriaAberta() || c.rede.dentro()) return false;
     c.mundo.ar[1].ligado = true; c.passar(50); if (!c.em("Celular") || !c.rede.propriaAberta()) return false;
     c.passar(70); return c.em("Celular") && !c.rede.propriaAberta();`,
+  'mostra as redes por perto, sem repetir nem trocar de rede': `c.mundo.ar[2] = {"Casa", "senha-certa", -60, true}; c.rede.olhar(); if (!c.rede.procurando()) return false;
+    for (int i = 0; i < 10; i++) { c.passar(1); if (!c.em("Celular")) return false; }
+    return !c.rede.procurando() && !c.rede.buscaFalhou() && c.rede.quantasPorPerto() == 2 && c.rede.porPerto(0).nome == String("Casa") && c.rede.porPerto(0).forca == -40 && !c.rede.porPerto(0).aberta;`,
+  'rede sem senha aparece como aberta, e nome ilegível fica de fora': `c.mundo.ar[2].senha = ""; c.mundo.ar[0].nome = "Casa\\xe9"; c.rede.olhar(); c.passar(10);
+    return c.rede.quantasPorPerto() == 2 && c.rede.porPerto(1).nome == String("Vizinho") && c.rede.porPerto(1).aberta;`,
+  'com redes demais, ficam as 12 mais fortes': `for (int i = 0; i < 20; i++) { c.mundo.ar[i].nome = String((char)('a' + i)); c.mundo.ar[i].forca = -90 + i; c.mundo.ar[i].ligado = true; }
+    c.rede.olhar(); c.passar(10); if (c.rede.quantasPorPerto() != 12) return false;
+    for (int i = 0; i < 12; i++) if (c.rede.porPerto(i).forca < -82) return false;
+    return true;`,
+  'cadastrar durante a busca da lista funciona': `c.rede.olhar(); c.passar(1); c.rede.guardar("Casa", "senha-certa"); c.passar(20); return c.em("Casa") && c.rede.falha().isEmpty() && !c.rede.procurando();`,
+  'cadastrar duas vezes seguidas não derruba a busca': `c.rede.guardar("Casa", "errada-errada"); c.passar(1); c.rede.guardar("Casa", "senha-certa"); c.passar(20); return c.em("Casa") && c.rede.falha().isEmpty() && !c.rede.buscaFalhou();`,
+  'pedir a lista no meio de uma tentativa espera ela acabar': `c.rede.guardar("Casa", "senha-certa"); c.passar(4); c.rede.olhar(); c.passar(20); return c.em("Casa") && !c.rede.procurando() && !c.rede.buscaFalhou();`,
+  'pedir a lista no Wi-Fi próprio, sem rede guardada, não fecha o próprio': `c.rede.esquecer("Celular"); c.passar(10); c.rede.olhar(); c.passar(10);
+    return c.rede.propriaAberta() && !c.rede.dentro() && !c.rede.procurando() && c.rede.quantasPorPerto() == 3;`,
+  'busca da lista que falha é contada à página': `c.mundo.radioRuim = true; c.rede.olhar(); c.passar(10); return c.em("Celular") && c.rede.buscaFalhou() && !c.rede.procurando();`,
   'sem senha do site, sai de toda rede e só abre a própria': `c.passar(60, true); if (!c.rede.foraDeOutraRede() || c.mundo.conectado || !c.rede.propriaAberta()) return false;
     c.passar(20); return c.em("Celular") && !c.rede.foraDeOutraRede();`,
 };

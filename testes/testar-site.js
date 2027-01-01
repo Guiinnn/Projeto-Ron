@@ -132,6 +132,13 @@ for (const tema of TEMAS) {
   const a2 = pedidos.acompanhar({ consultar, aoMostrar: () => {}, aoFalhar: (e, continua) => { quedas.push(continua); hora += 100; }, pausa: 1, prazo: 250, relogio: () => hora });
   a2.receber(TENTANDO); await espera(150);
   conferir(quedas.join() === 'true,true,true,false' && consultas === 4, 'redes: desiste depois do prazo e avisa');
+  vistas.length = 0; hora = 1000;
+  const a3 = pedidos.acompanhar({ consultar, aoMostrar: (r) => vistas.push(r), aoFalhar: () => { hora += 100; }, pausa: 1, prazo: 250, relogio: () => hora });
+  fila = Array(4).fill('cai'); a3.receber(TENTANDO); await espera(80);
+  fila = ['cai', FALHOU]; a3.receber(TENTANDO); await espera(80);
+  conferir(vistas.at(-1) === FALHOU, 'redes: depois de desistir, a tentativa seguinte ganha um prazo inteiro');
+  fila = [FALHOU]; vistas.length = 0; a3.receber({ tentando: false, procurando: true, falha: '' }); await espera(50);
+  conferir(vistas.at(-1) === FALHOU, 'redes: espera a busca da lista terminar');
   console.error = mostrarErro;
 
   // O corpo 3D: malhas completas, e o visor sem atravessar o capuz (já deixou riscos pretos na lateral).

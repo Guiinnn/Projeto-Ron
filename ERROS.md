@@ -153,9 +153,9 @@
 - **Como repetir:** derrubar a conexão na hora de tocar em Guardar rede e voltar 5 segundos depois.
 - **Quem percebeu:** QA.
 - **Causa:** ao reencontrar o Ron, a página não confere se a rede está na lista.
-- **Solução:** pendente.
-- **Proteção:** pendente.
-- **Situação:** aberto, à espera do usuário.
+- **Solução:** cada cadastro leva um número, que o Ron devolve se o recebeu. Sem esse número, a página avisa para guardar de novo e mantém a senha digitada. Vale também para rede já guardada e para entrada vencida.
+- **Proteção:** testes "erro 12" e "entrada vencida", em `testes/testar-aba-wifi.js`.
+- **Situação:** corrigido; falta a confirmação do QA.
 
 ## 13 - Motivo da falha ficava fora da parte visível da aba Wi-Fi
 - **Data e tarefa:** 2026-12-31, tarefa 007
@@ -166,6 +166,6 @@
 - **Como repetir:** em 414x715, com uma rede guardada, cadastrar outra com a senha errada.
 - **Quem percebeu:** QA.
 - **Causa:** a mensagem fica depois do botão, no fim do formulário.
-- **Solução:** pendente.
-- **Proteção:** pendente.
-- **Situação:** aberto, à espera do usuário.
+- **Solução:** o aviso fica no alto da aba e é trazido para a parte visível quando muda. O cadastro abre sozinho no painel, sem as listas.
+- **Proteção:** testes "erro 13", em `testes/testar-aba-wifi.js`. O tamanho na tela foi medido no navegador, em 414x719.
+- **Situação:** corrigido; falta a confirmação do QA.
