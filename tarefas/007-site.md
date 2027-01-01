@@ -55,7 +55,7 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 ## Etapas
 - [x] Página e rosto dormindo, na prévia do computador.
 - [x] Programa que toca cada expressão, em `expCod/ron/`, com comandos pelo cabo. Gravado na placa em 2026-12-31, com autorização; falta o usuário dizer se viu tudo certo.
-- [x] Wi-Fi, senha e página servida pelo Ron: programados e aprovados pelo QA no computador, com revisão de segurança (64% do programa). Falta gravar a versão com a lista de redes, com autorização.
+- [x] Wi-Fi, senha e página servida pelo Ron: programados e aprovados pelo QA no computador, com revisão de segurança (64% do programa). Versão com a lista de redes (commit 3b5802d) gravada em 2027-01-01, com autorização.
 - [ ] Testes na placa e no iPhone 11.
 
 ## Medido na placa em 2026-12-31, ainda sem Wi-Fi
@@ -69,6 +69,12 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 ## Medido na placa em 2026-12-31, com o Wi-Fi próprio aberto
 - 25 quadros por segundo no rosto normal. Cai para perto de zero só enquanto a telinha mostra um recado, que é parado.
 - RAM livre: cerca de 199.300 bytes, sem nenhum celular conectado. Falta medir com a página aberta.
+
+## Medido na placa em 2027-01-01, com a lista de redes (commit 3b5802d)
+- Ligou sem erro. 25 quadros por segundo no rosto normal; cai enquanto a telinha mostra um recado.
+- RAM livre: cerca de 198.500 bytes, com mínimo visto de 193.900.
+- As buscas acharam 42, 4 e 49 aparelhos de Wi-Fi: o número varia muito de uma para outra.
+- O Ron refaz a busca a cada 35 segundos, o que só acontece com uma rede guardada. Ela não apareceu em nenhuma das três.
 
 ## Visto pelo usuário no iPhone 11 em 2026-12-31
 - A página abre, e a telinha muda quando ele troca a expressão.
