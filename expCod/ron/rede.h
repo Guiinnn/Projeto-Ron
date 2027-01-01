@@ -60,7 +60,7 @@ class Rede {
         fase_ = Fase::Dentro;
         entrouEm_ = agora;
         novidade_ = true;
-        if (semVer_) marcarEscondida(tentando_, true);
+        if (semVer_) marcarEscondida(tentando_);
         if (falhaDe_ < 0 || falhaDe_ == tentando_) falha_ = "";
         pedida_ = -1;
         avisada_[0] = avisada_[tentando_ + 1] = false;
@@ -70,7 +70,11 @@ class Rede {
       } else if (agora - desde_ > 15000) {
         if (!semVer_) avisarFalha("Não consegui entrar na rede " + nomes_[tentando_] + ". Confira a senha dela ou chegue mais perto.", tentando_);
         else if (pedida_ == tentando_) avisarFalha("Não consegui entrar na rede " + nomes_[tentando_] + ", que não apareceu na busca. Confira o nome e a senha. Ela precisa ser de 2,4 GHz.", tentando_);
-        else Serial.println("Wi-Fi: uma rede escondida não respondeu. Deve estar longe.");  // normal fora de casa: não incomoda na telinha
+        else {  // normal fora de casa: a página conta, mas a telinha não incomoda
+          falha_ = "A rede escondida " + nomes_[tentando_] + " não respondeu. Pode estar longe ou ter mudado de senha.";
+          falhaDe_ = -1;
+          Serial.println("AVISO: " + falha_);
+        }
         WiFi.disconnect();
         escolha_.falhou(tentando_);
         if (pedida_ == tentando_) pedida_ = -1;
@@ -170,12 +174,12 @@ class Rede {
     escondida_[i] = false;
     return true;
   }
-  void marcarEscondida(int i, bool sim) {
-    if (escondida_[i] == sim) return;
-    escondida_[i] = sim;
+  // A marca só sai ao cadastrar de novo ou esquecer: aparecer uma vez na busca não prova que a rede deixou de ser escondida.
+  void marcarEscondida(int i) {
+    if (escondida_[i]) return;
+    escondida_[i] = true;
     Preferences p;
-    const char *valor = sim ? "1" : "";
-    const bool certo = p.begin("redes", false) && (p.putString(chave('e', i).c_str(), valor), p.getString(chave('e', i).c_str(), "?") == valor);
+    const bool certo = p.begin("redes", false) && p.putString(chave('e', i).c_str(), "1") > 0;
     p.end();
     if (!certo) Serial.println("ERRO: não consegui guardar que a rede é escondida.");
   }
@@ -233,11 +237,10 @@ class Rede {
     bool vistas[MAXIMO_DE_REDES] = {};
     for (size_t i = 0; i < MAXIMO_DE_REDES; i++) {
       vistas[i] = escolha_.vista(i);
-      if (vistas[i]) marcarEscondida(i, false);
-      else if (!nomes_[i].isEmpty() && (escondida_[i] || (int)i == pedida_)) escolha_.vi(i, -200);
+      if (!vistas[i] && !nomes_[i].isEmpty() && (escondida_[i] || (int)i == pedida_)) escolha_.vi(i, -200);
     }
     tentando_ = escolha_.melhor(pedida_);
-    semVer_ = achadas >= 0 && tentando_ >= 0 && !vistas[tentando_];
+    semVer_ = tentando_ >= 0 && !vistas[tentando_];
     if (tentando_ < 0) { Serial.printf("Wi-Fi: busca terminada (%d), nenhuma rede guardada para tentar.\n", achadas); escolha_.novaRodada(); descansar(); return; }
     WiFi.disconnect();
     WiFi.begin(nomes_[tentando_].c_str(), senhas_[tentando_].isEmpty() ? nullptr : senhas_[tentando_].c_str());

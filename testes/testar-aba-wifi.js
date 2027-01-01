@@ -88,6 +88,9 @@ function criarRon() {
   p.enviar('formRede'); await espera(10);
   conferir(perguntas === 1 && !ron.enviados.length, 'rede guardada que aparece sem senha: pergunta antes de trocar');
 
+  p.$('redeVoltar').onclick(); p.$('redeOutra').onclick(); p.$('redeNome').value = 'Fraca'; p.enviar('formRede'); await espera(10);
+  conferir(perguntas === 2 && !ron.enviados.length, 'também pergunta quando o nome é digitado e a senha fica vazia');
+
   // Erro 13
   ron = criarRon(); p = abrirPagina(ron); await p.acesso.verRedes();
   ron.base.falha = 'Não consegui entrar na rede Casa.'; await p.acesso.verRedes();

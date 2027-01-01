@@ -120,9 +120,10 @@ var RonAcesso = (function () {
   $('formRede').onsubmit = (e) => {
     e.preventDefault();
     // Pode ser uma cópia mal-intencionada da rede de casa.
-    if (escolhida && escolhida.aberta && guardadas.includes(escolhida.nome) && !confirm(`A rede ${escolhida.nome} já está guardada, mas agora aparece sem senha. Pode ser uma cópia falsa. Guardar mesmo assim?`)) return;
+    const nome = escolhida ? escolhida.nome : $('redeNome').value;
+    if (!$('redeSenha').value && guardadas.includes(nome) && !confirm(`A rede ${nome} já está guardada. Trocar por uma sem senha? Se a sua tem senha, esta pode ser uma cópia falsa.`)) return;
     enviar(e.target, 'redeErro', async () => {
-      const nome = escolhida ? escolhida.nome : $('redeNome').value, numero = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const numero = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       cadastro.desistir(); recusa = '';
       try {
         const resposta = await RonPedidos.comLimite(ron.guardarRede(nome, $('redeSenha').value, numero), 10000);

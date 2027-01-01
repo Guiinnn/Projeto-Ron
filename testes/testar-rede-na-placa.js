@@ -53,7 +53,13 @@ const CASOS = {
     return outra.dentro() && c.mundo.conectado && c.mundo.alvo == String("Casa");`,
   'longe da rede escondida, usa as outras e não fica avisando': `c.mundo.ar[0].escondido = true; c.rede.guardar("Casa", "senha-certa"); c.passar(20); c.mundo.ar[0].ligado = false; c.rede.temFalhaNova();
     c.passar(10); if (!c.em("Celular")) return false;
-    c.mundo.ar[1].ligado = false; c.passar(200); return c.rede.propriaAberta() && !c.rede.temFalhaNova() && c.rede.falha().isEmpty();`,
+    c.mundo.ar[1].ligado = false; c.passar(200); return c.rede.propriaAberta() && !c.rede.temFalhaNova() && c.rede.falha().tem("escondida Casa");`,
+  'rede escondida que apareceu uma vez na busca não é esquecida': `c.rede.esquecer("Celular"); c.mundo.ar[0].escondido = true; c.rede.guardar("Casa", "senha-certa"); c.passar(20);
+    c.mundo.ar[0].escondido = false; c.mundo.conectado = false; c.passar(20); if (!c.em("Casa")) return false;
+    c.mundo.ar[0].escondido = true; c.mundo.conectado = false; c.passar(60); return c.em("Casa");`,
+  'rede escondida cadastrada com a busca falhando também é lembrada': `c.rede.esquecer("Celular"); c.mundo.ar[0].escondido = true; c.mundo.radioRuim = true; c.rede.guardar("Casa", "senha-certa"); c.passar(20);
+    if (!c.em("Casa")) return false;
+    c.mundo.radioRuim = false; c.mundo.conectado = false; c.passar(60); return c.em("Casa");`,
   'rede comum que sumiu não é tentada às cegas': `c.mundo.ar[1].ligado = false; c.passar(5); for (int i = 0; i < 200; i++) { c.passar(1); if (c.mundo.entrando) return false; } return true;`,
   'cópia sem senha não se passa pela rede verdadeira': `c.mundo.ar[2] = {"Casa", "", -10, true}; c.rede.olhar(); c.passar(10); if (c.rede.porPerto(0).aberta) return false;
     c.mundo.ar[2] = c.mundo.ar[0]; c.mundo.ar[0] = {"Casa", "", -10, true}; c.rede.olhar(); c.passar(10); return !c.rede.porPerto(0).aberta && c.rede.porPerto(0).forca == -10;`,
