@@ -17,7 +17,7 @@ Para compilar, no PowerShell:
 
 ## O que falta
 - Tarefa 007: site da V.0.2, combinado com o usuário e passado para um novo chat, que programa.
-- Tarefa 006: melhorias dos olhos na branch `fix/melhorias-olhos`, aprovadas pelo QA no computador. Falta gravar na placa com autorização, seguir o roteiro da tarefa e ter o aceite.
+- Tarefa 006: melhorias dos olhos na branch `fix/melhorias-olhos`, aprovadas pelo QA no computador. Gravadas e testadas na placa com o usuário. Falta o aceite e o envio, com autorização.
 - Tarefa 008: tirar "Shell" da lista de linguagens, na mesma branch, aprovada pelo QA. Falta enviar com autorização; só aparece depois do merge.
 
 ## Observado, sem tarefa aberta
