@@ -98,7 +98,7 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 - 2027-01-01, correção (commit 219e349): **aprovado no computador**, com revisão de segurança. Apontou casos raros, corrigidos no commit a2faf8c.
 - 2027-01-01, casos raros e junção da main (commit 6f3260e): **reprovado (2ª vez depois da decisão da lista)**, com o erro 15, no aviso novo da rede escondida. Junção aprovada.
 - 2027-01-01, correção do erro 15 (commit 3b5802d): **aprovado no computador**. Falta o teste do usuário na placa e no iPhone.
-- 2027-01-01, README, aceite e backlog (commit 0ac6062): **reprovado**. O limite de 16 minutos estava errado (corrigido), e a trava de senhas bloqueia o envio por alarme falso (erro 16, à espera do usuário). O resto do README confere com o código.
+- 2027-01-01, README, aceite e backlog (commit 0ac6062): **reprovado**. O limite de 16 minutos estava errado (corrigido), e a trava de senhas bloqueia o envio por alarme falso (erro 16; o usuário autorizou o ajuste da trava em 2027-01-01, com "Sim", neste chat). O resto do README confere com o código.
 - Sugestão do QA, sem decisão: avisar ou tirar espaço no fim do nome digitado.
 - Riscos que ficam, para o usuário saber:
   - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas e a troca de senha por até 16 minutos de cada vez, repetindo enquanto quiser. Os olhos continuam. Antes, estava escrito "até 16 minutos", como se fosse o total.

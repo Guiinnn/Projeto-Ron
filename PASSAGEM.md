@@ -22,7 +22,8 @@ Para compilar, no PowerShell:
   - O usuário testou o site no iPhone e na placa, em casa e com a internet compartilhada, e disse que deu certo.
   - O README foi atualizado para a V.0.2.
   - Aceita pelo usuário em 2027-01-01. As melhorias de segurança ficaram para depois, em `BACKLOG.md`.
-  - O envio está parado: a trava de senhas bloqueia a branch por alarme falso (erro 16). Falta o usuário decidir como resolver; depois, o envio, o pull request e o merge, que é dele.
+  - A trava de senhas foi ajustada, com autorização, para não acusar três textos do site (erro 16).
+  - O usuário autorizou o envio e o pull request. O merge é dele.
 - Tarefa 008: na `main`, mas em 2027-01-01, logo depois do merge, "Shell" ainda aparecia na lista do GitHub (3,2%). A configuração está certa no computador. Falta conferir de novo.
 
 ## Observado, sem tarefa aberta

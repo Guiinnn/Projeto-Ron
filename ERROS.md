@@ -205,6 +205,6 @@
 - **Como repetir:** passar a branch pelo `.githooks/pre-push`, sem enviar. São 19 avisos, em 11 commits.
 - **Quem percebeu:** QA.
 - **Causa:** a trava estranha qualquer texto entre aspas depois de palavras como "chave", "password" e "senha". No site, elas são o nome de um desenho, um tipo de campo do navegador e a senha inventada de um teste.
-- **Solução:** pendente. Mudar só os arquivos não basta, porque a trava lê cada commit.
-- **Proteção:** pendente.
-- **Situação:** aberto, à espera da decisão do usuário.
+- **Solução:** com autorização do usuário, a trava aceita só os três textos exatos do site e continua examinando o resto da linha. Mudar só os arquivos não bastava, porque ela lê cada commit.
+- **Proteção:** testes "trechos do site que não são senhas" e "senhas parecidas com os trechos do site", em `testes/testar-trava-senhas.sh`.
+- **Situação:** corrigido, à espera da conferência do QA.
