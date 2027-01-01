@@ -11,4 +11,4 @@ Data: 2026-12-31
 APROVADO. "Shell" sumir da lista só dá para conferir depois do merge.
 
 ## Decisão do usuário
-Pendente.
+Aceito em 2027-01-01. Envio e pull request autorizados.

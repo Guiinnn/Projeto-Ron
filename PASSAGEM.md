@@ -1,6 +1,6 @@
 # Passagem
 
-Atualizado em 2026-12-31.
+Atualizado em 2027-01-01.
 
 ## Onde parou
 - Tarefas 001 (README da V.0.1) e 002 (trava contra senhas): concluídas e na `main`.
@@ -17,8 +17,8 @@ Para compilar, no PowerShell:
 
 ## O que falta
 - Tarefa 007: site da V.0.2, combinado com o usuário e passado para um novo chat, que programa.
-- Tarefa 006: melhorias dos olhos na branch `fix/melhorias-olhos`, aprovadas pelo QA no computador. Gravadas e testadas na placa com o usuário. Falta o aceite e o envio, com autorização.
-- Tarefa 008: tirar "Shell" da lista de linguagens, na mesma branch, aprovada pelo QA. Falta enviar com autorização; só aparece depois do merge.
+- Tarefa 006: melhorias dos olhos, na branch `fix/melhorias-olhos`. Testadas na placa e aceitas. Falta o merge do usuário.
+- Tarefa 008: tirar "Shell" da lista de linguagens, na mesma branch, aceita. Depois do merge, conferir se "Shell" sumiu.
 
 ## Observado, sem tarefa aberta
 - `expRaiva.ino` não avisa se a tela falhar ao iniciar.
