@@ -33,35 +33,39 @@ var RonAcesso = (function () {
     });
   };
 
-  let olhando;
   function mostrarRedes({ dentro, endereco, guardadas, tentando, falha }) {
     $('redeErro').textContent = falha;
-    clearTimeout(olhando);
-    if (tentando) olhando = setTimeout(verRedes, 2000); // segue olhando até saber se deu certo
     $('redeAtual').textContent = tentando ? 'Tentando entrar na rede. O endereço novo aparece na telinha.' : dentro ? `Na rede ${dentro}, em ${endereco}` : 'Fora de qualquer rede conhecida';
     $('redesGuardadas').replaceChildren(...guardadas.map((nome) => {
       const linha = document.createElement('div'), texto = document.createElement('span'), b = document.createElement('button');
       linha.className = 'linha'; texto.className = 'nome'; texto.textContent = nome; b.type = 'button'; b.className = 'pequeno'; b.textContent = 'Esquecer';
       b.onclick = async () => {
         if (!confirm(`Esquecer a rede ${nome}?`)) return;
-        try { mostrarRedes(await ron.esquecerRede(nome)); } catch (erro) { console.error(erro); $('redeErro').textContent = erro.message; }
+        try { redes.receber(await ron.esquecerRede(nome)); } catch (erro) { console.error(erro); $('redeErro').textContent = erro.message; }
       };
       linha.append(texto, b);
       return linha;
     }));
   }
-  async function verRedes() {
-    try { mostrarRedes(await ron.redes()); } catch (erro) { console.error(erro); $('redeErro').textContent = erro.message; }
-  }
+  const redes = RonPedidos.acompanhar({
+    consultar: () => ron.redes(),
+    aoMostrar: mostrarRedes,
+    aoPrecisarEntrar: abrir,
+    aoFalhar: (erro, continua) => {
+      $('redeAtual').textContent = continua ? 'O Ron está trocando de rede. Esperando ele voltar.' : 'Não sei em que rede o Ron está.';
+      $('redeErro').textContent = erro.respondeu ? erro.message : continua ? '' : 'Sem resposta do Ron. Veja na telinha onde ele está e entre na mesma rede.';
+    },
+  });
   $('formRede').onsubmit = (e) => {
     e.preventDefault();
     enviar(e.target, 'redeErro', async () => {
-      mostrarRedes(await ron.guardarRede($('redeNome').value, $('redeSenha').value));
+      try { redes.receber(await ron.guardarRede($('redeNome').value, $('redeSenha').value)); }
+      catch (erro) { if (!erro.respondeu) redes.insistir(); throw erro; }
     });
   };
   $('formSenha').onsubmit = (e) => {
     e.preventDefault();
     enviar(e.target, 'senhaErro', async () => { await ron.trocarSenha($('senhaAtual').value, $('senhaNova').value); $('senhaErro').textContent = 'Senha trocada.'; });
   };
-  return { abrir, verRedes };
+  return { abrir, verRedes: redes.ver };
 })();

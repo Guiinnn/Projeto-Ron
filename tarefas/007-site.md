@@ -70,12 +70,14 @@ Controlar o Ron pelo navegador do celular, sem instalar aplicativo. Uso só dele
 
 ## Visto pelo usuário no iPhone 11 em 2026-12-31
 - A página abre, e a telinha muda quando ele troca a expressão.
+- O Ron não entrou na rede de casa. Pelo cabo, em cerca de 5 minutos ele não procurou nenhuma: sinal de que o cadastro não chegou a ser guardado. Causa ainda desconhecida.
 - Falta: fluidez do 3D, tema e brilho, rede de casa, `ron.local` e internet compartilhada.
 
 ## Parecer do QA
 - 2026-12-31, prévia e programa das expressões (até o commit b0db08e): aprovado. Pediu para corrigir os erros 6 e 7 antes do Wi-Fi, o que foi feito. As correções serão conferidas na próxima etapa.
 - 2026-12-31, Wi-Fi, senha e página (commit 4802c03): **reprovado (1ª vez)**, com os erros 9, 10 e 11. Confirmou a correção dos erros 6 e 7.
 - Dos riscos que ele apontou, foram tratados: o botão BOOT funciona mesmo com o site preso, pausa entre as duas contas da senha e recusa de pedidos vindos de outros sites.
+- 2026-12-31, correções (commit 5c1cf21): **reprovado (2ª vez)** só pelo erro 11: com uma queda no meio, a página travava em "Tentando". Erros 9 e 10 confirmados. Corrigido; falta a conferência.
 - Riscos que ficam, para o usuário saber:
   - um aparelho mal-intencionado na mesma rede pode travar o site por um tempo ou bloquear novas entradas por até 16 minutos. Ele não ganha acesso, e os olhos continuam.
   - quem tiver a placa em mãos consegue ler as senhas das redes guardadas nela.

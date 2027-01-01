@@ -2,19 +2,52 @@
 (function (raiz) {
   const LIMITE = 5000, AVISO_FICA = 6000; // milissegundos
 
+  function comLimite(promessa, limite) {
+    let alarme;
+    const demorou = new Promise((_, recusar) => { alarme = setTimeout(() => recusar(new Error('O Ron demorou demais para responder.')), limite); });
+    return Promise.race([promessa, demorou]).finally(() => clearTimeout(alarme));
+  }
+
+  // Olha as redes até a tentativa do Ron terminar. Ao trocar de rede, ele some por um instante:
+  // uma consulta sem resposta não encerra o acompanhamento, só o prazo.
+  function acompanhar({ consultar, aoMostrar, aoFalhar, aoPrecisarEntrar = () => {}, pausa = 2000, prazo = 180000, limite = LIMITE, relogio = () => performance.now() }) {
+    let proxima, ate = -Infinity, vez = 0;
+    async function ver() {
+      const minha = ++vez;
+      clearTimeout(proxima);
+      try {
+        const redes = await comLimite(consultar(), limite);
+        if (minha === vez) receber(redes);
+      } catch (erro) {
+        if (minha !== vez) return;
+        if (erro.precisaEntrar) { ate = -Infinity; aoPrecisarEntrar(); return; }
+        console.error(erro);
+        const continua = relogio() < ate;
+        aoFalhar(erro, continua);
+        if (continua) proxima = setTimeout(ver, pausa);
+      }
+    }
+    function receber(redes) {
+      vez++; // uma consulta mais antiga, ainda a caminho, já não vale
+      clearTimeout(proxima);
+      if (!redes.tentando) ate = -Infinity;
+      else if (ate === -Infinity) ate = relogio() + prazo;
+      aoMostrar(redes);
+      if (redes.tentando) proxima = setTimeout(ver, pausa);
+    }
+    // Para quando o pedido de cadastro ficou sem resposta: o Ron pode tê-lo recebido.
+    function insistir() { ate = relogio() + prazo; clearTimeout(proxima); proxima = setTimeout(ver, pausa); }
+    return { ver, receber, insistir };
+  }
+
   function criar({ aoReceber, aoAvisar, aoPrecisarEntrar = () => {}, limite = LIMITE, avisoFica = AVISO_FICA, relogio = () => performance.now() }) {
     let ultimo = 0, emAndamento = 0, falha = '', falhaAte = 0;
 
-    function comLimite(promessa) {
-      let alarme;
-      const demorou = new Promise((_, recusar) => { alarme = setTimeout(() => recusar(new Error('O Ron demorou demais para responder.')), limite); });
-      return Promise.race([promessa, demorou]).finally(() => clearTimeout(alarme));
-    }
     async function pedir(acao, ehComando) {
       const numero = ++ultimo;
       emAndamento++;
       try {
-        const estado = await comLimite(acao());
+        const estado = await comLimite(acao(), limite);
         // Um pedido antigo que responde atrasado não pode desfazer na página um comando mais novo.
         if (numero !== ultimo) return;
         aoReceber(estado);
@@ -36,6 +69,6 @@
       consulta: (acao) => (emAndamento ? Promise.resolve() : pedir(acao, false)),
     };
   }
-  const api = { criar };
+  const api = { criar, acompanhar };
   if (typeof module !== 'undefined') module.exports = api; else raiz.RonPedidos = api;
 })(this);

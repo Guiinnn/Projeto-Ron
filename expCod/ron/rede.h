@@ -52,11 +52,12 @@ class Rede {
         novidade_ = true;
         if (falhaDe_ < 0 || falhaDe_ == tentando_) falha_ = "";
         pedida_ = -1;
+        avisada_[0] = avisada_[tentando_ + 1] = false;
         escolha_.novaRodada();
         if (!MDNS.begin("ron")) Serial.println("ERRO: o nome ron.local não funcionou. Use o endereço em números.");
         Serial.printf("Wi-Fi: dentro da rede, endereço %s\n", WiFi.localIP().toString().c_str());
       } else if (agora - desde_ > 15000) {
-        avisarFalha("Não consegui entrar na rede " + nomes_[tentando_] + ". Confira a senha dela.", tentando_);
+        avisarFalha("Não consegui entrar na rede " + nomes_[tentando_] + ". Confira a senha dela ou chegue mais perto.", tentando_);
         WiFi.disconnect();
         escolha_.falhou(tentando_);
         if (pedida_ == tentando_) pedida_ = -1;
@@ -86,6 +87,7 @@ class Rede {
     if (i < 0) i = achar("");
     if (i < 0 || !escrever(i, nome, senha)) return false;
     falha_ = "";
+    avisada_[0] = avisada_[i + 1] = false;
     escolha_.novaRodada();
     procurar(i);
     return true;
@@ -117,6 +119,7 @@ class Rede {
   Fase fase_ = Fase::Parado;
   Escolha<(int)MAXIMO_DE_REDES> escolha_;
   String falha_;
+  bool avisada_[MAXIMO_DE_REDES + 1] = {};
   bool propriaAberta_ = false, novidade_ = false, falhaNova_ = false;
   int pedida_ = -1, tentando_ = -1, falhaDe_ = -1;
   uint32_t desde_ = 0, entrouEm_ = 0;
@@ -142,9 +145,9 @@ class Rede {
     return true;
   }
 
-  // qual: a rede que falhou, ou -1 se não foi culpa de uma delas. O mesmo motivo repetido não vai de novo à telinha.
+  // qual: a rede que falhou, ou -1 se não foi culpa de uma delas. Cada rede vai uma vez só à telinha, até funcionar ou ser cadastrada de novo.
   void avisarFalha(const String &motivo, int qual) {
-    if (motivo != falha_) falhaNova_ = true;
+    if (!avisada_[qual + 1]) falhaNova_ = avisada_[qual + 1] = true;
     falha_ = motivo;
     falhaDe_ = qual;
     Serial.println("AVISO: " + motivo);

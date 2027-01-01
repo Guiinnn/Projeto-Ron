@@ -84,7 +84,7 @@ void cuidarDoBotao() {
   if (agora && !feito && millis() - desde >= 10000) {
     feito = true;
     const bool certo = Acesso::apagar();
-    avisarNaTela("Senha do site", certo ? "Apagada.\nVou religar." : "ERRO: nao consegui\napagar a senha.", 4000);
+    avisarNaTela("Senha do site", certo ? "Apagada.\nSolte o botao para\neu religar." : "ERRO: nao consegui\napagar a senha.", 4000);
     if (certo) religarEm = millis() + 2000;
   }
   if (!agora && apertado && !feito && millis() - desde > 50) pediuAviso = true;

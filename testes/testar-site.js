@@ -118,6 +118,20 @@ for (const tema of TEMAS) {
   conferir(aviso === 'O Ron não aceitou.', 'rede: mostra o motivo que o Ron deu');
   proxima = new Error('failed to fetch'); await p2.consulta(r2.estado);
   conferir(aviso.startsWith('Sem resposta do Ron.') && aviso.includes('mesma rede'), 'rede: avisa quando o Ron não responde');
+  // Erro 11: o Ron some ao trocar de rede, e mesmo assim o motivo da falha precisa aparecer.
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  const quedas = [], vistas = [], TENTANDO = { tentando: true, falha: '' }, FALHOU = { tentando: false, falha: 'Confira a senha dela.' };
+  let fila = ['cai', 'pendura', 'cai', TENTANDO, FALHOU], consultas = 0;
+  const consultar = () => { consultas++; const r = fila.shift(); return r === 'cai' ? Promise.reject(new Error('Sem resposta do Ron.')) : r === 'pendura' ? new Promise(() => {}) : Promise.resolve(r); };
+  const a1 = pedidos.acompanhar({ consultar, aoMostrar: (r) => vistas.push(r), aoFalhar: (e, continua) => quedas.push(continua), pausa: 5, limite: 30 });
+  a1.receber(TENTANDO); await espera(300);
+  conferir(quedas.join() === 'true,true,true' && vistas.at(-1) === FALHOU && consultas === 5, 'redes: depois de uma queda, a página volta a perguntar e mostra o motivo');
+  fila = ['cai', FALHOU]; vistas.length = 0; a1.insistir(); await espera(150);
+  conferir(vistas.at(-1) === FALHOU, 'redes: cadastro sem resposta também é acompanhado');
+  fila = Array(50).fill('cai'); quedas.length = 0; consultas = 0; hora = 0;
+  const a2 = pedidos.acompanhar({ consultar, aoMostrar: () => {}, aoFalhar: (e, continua) => { quedas.push(continua); hora += 100; }, pausa: 1, prazo: 250, relogio: () => hora });
+  a2.receber(TENTANDO); await espera(150);
+  conferir(quedas.join() === 'true,true,true,false' && consultas === 4, 'redes: desiste depois do prazo e avisa');
   console.error = mostrarErro;
 
   // O corpo 3D: malhas completas, e o visor sem atravessar o capuz (já deixou riscos pretos na lateral).

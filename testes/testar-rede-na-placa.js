@@ -41,6 +41,8 @@ const CASOS = {
     if (!c.rede.temFalhaNova() || c.rede.falha().isEmpty()) return false;
     c.passar(200); if (c.rede.temFalhaNova() || !c.rede.propriaAberta()) return false;
     c.mundo.ar[0].senha = "nova-senha"; c.passar(120); return c.em("Casa") && c.rede.falha().isEmpty();`,
+  'com duas redes ruins, a telinha avisa uma vez de cada': `c.rede.esquecer("Celular"); c.rede.guardar("Vizinho", "errada-1"); c.passar(5); c.rede.guardar("Casa", "errada-2");
+    int avisos = 0; for (int i = 0; i < 300; i++) { c.passar(1); avisos += c.rede.temFalhaNova(); } return avisos == 2;`,
   'se a rede cai, abre o Wi-Fi próprio; quando volta, entra e fecha o próprio': `c.mundo.ar[1].ligado = false; c.passar(20); if (!c.rede.propriaAberta() || c.rede.dentro()) return false;
     c.mundo.ar[1].ligado = true; c.passar(50); if (!c.em("Celular") || !c.rede.propriaAberta()) return false;
     c.passar(70); return c.em("Celular") && !c.rede.propriaAberta();`,

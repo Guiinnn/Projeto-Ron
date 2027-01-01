@@ -115,7 +115,7 @@
 - **Causa:** o programa conferia só o endereço de chegada, que também se alcança pela rede da casa.
 - **Solução:** sem senha do site, o Ron sai das outras redes e só mantém a própria. Criar a senha exige isso.
 - **Proteção:** testes "a primeira senha só nasce pelo Wi-Fi próprio", em `testes/testar-ron-na-placa.js`, e "sem senha do site, sai de toda rede", em `testes/testar-rede-na-placa.js`.
-- **Situação:** corrigido; falta a confirmação do QA.
+- **Situação:** resolvido, confirmado pelo QA no commit 5c1cf21. No erro 9, só pelo código: o ataque não foi feito na placa.
 
 ## 10 - Uma rede com senha errada impedia o Ron de usar as outras
 - **Data e tarefa:** 2026-12-31, tarefa 007
@@ -128,11 +128,11 @@
 - **Causa:** a escolha não lembrava quais redes já tinham falhado.
 - **Solução:** pula as que falharam e só as tenta de novo na próxima rodada.
 - **Proteção:** `testes/testar-rede-na-placa.js`, que roda o `rede.h` de verdade com um Wi-Fi de mentira. Tirando a correção, ele acusa.
-- **Situação:** corrigido; falta a confirmação do QA.
+- **Situação:** resolvido, confirmado pelo QA no commit 5c1cf21.
 
 ## 11 - A página não contava que o Ron não entrou na rede
 - **Data e tarefa:** 2026-12-31, tarefa 007
-- **Tipo:** reprovação do QA (1ª)
+- **Tipo:** reprovação do QA (1ª e 2ª)
 - **O que houve:** com a senha da rede errada, a página dizia que estava guardada, e o endereço prometido nunca aparecia.
 - **Mensagem exata:** "Guardada. O endereço novo aparece na telinha."
 - **Feito antes:** primeira versão da aba Wi-Fi, no commit 4802c03.
@@ -140,5 +140,6 @@
 - **Quem percebeu:** QA.
 - **Causa:** o motivo só saía pelo cabo.
 - **Solução:** a página acompanha a tentativa e mostra o motivo; a telinha também avisa.
-- **Proteção:** testes do motivo da falha, em `testes/testar-rede-na-placa.js`. A mensagem na página é conferida pelo QA no navegador.
+- **2ª reprovação (commit 5c1cf21):** se o celular perdia o Ron por um instante, a página parava em "Tentando entrar na rede" e não voltava a perguntar. Agora ela insiste por até 3 minutos e, se desistir, avisa.
+- **Proteção:** testes do motivo da falha, em `testes/testar-rede-na-placa.js`, e testes "redes", com queda no meio, em `testes/testar-site.js`.
 - **Situação:** corrigido; falta a confirmação do QA.
